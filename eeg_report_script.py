@@ -5,6 +5,8 @@ import re
 
 import numpy as np
 import pandas as pd
+import matplotlib
+matplotlib.use('Agg')  # headless backend — must be before any plt import
 import matplotlib.pyplot as plt
 import nibabel as nib
 
@@ -15,6 +17,7 @@ from pathlib import Path
 from mne import get_volume_labels_from_aseg
 from mne.preprocessing import ICA
 from mne.datasets import fetch_fsaverage
+from mne.datasets import utils as mne_dataset_utils
 from mne.viz import plot_topomap
 from mne.transforms import apply_trans
 from mne.minimum_norm import make_inverse_operator, apply_inverse_raw
@@ -37,6 +40,21 @@ from reportlab.pdfgen import canvas
 from reportlab.lib.colors import HexColor
 from reportlab.lib.utils import simpleSplit
 from reportlab.lib.units import cm
+
+
+def _fetch_fsaverage_with_timeout(subjects_dir=None):
+    original_downloader_params = mne_dataset_utils._downloader_params
+
+    def _patched_downloader_params(*, auth=None, token=None):
+        params = original_downloader_params(auth=auth, token=token)
+        params["timeout"] = 300
+        return params
+
+    mne_dataset_utils._downloader_params = _patched_downloader_params
+    try:
+        return fetch_fsaverage(subjects_dir=subjects_dir, verbose=True)
+    finally:
+        mne_dataset_utils._downloader_params = original_downloader_params
 
 
 
@@ -210,7 +228,7 @@ normative_rel_freq = {1: {'mean': 0.16800225708331895, 'std': 0.0798324976634042
     45: {'mean': 0.006824309569524927, 'std': 0.03098086304073419}}
 
 
-fsaverage_path = mne.datasets.fetch_fsaverage(verbose=True) #data path
+fsaverage_path = _fetch_fsaverage_with_timeout() #data path
 trans = os.path.join(fsaverage_path, 'bem', 'fsaverage-trans.fif')
 subjects_dir = os.path.dirname(fsaverage_path)
 subject = "fsaverage"
@@ -247,7 +265,8 @@ def preprocess_raw(raw):
     raw = raw.copy()
     raw.load_data()
 
-    raw.set_channel_types({'EXT': 'misc'})
+    if 'EXT' in raw.ch_names:
+        raw.set_channel_types({'EXT': 'misc'})
     raw.pick_types(eeg=True, exclude='bads')
     raw.set_eeg_reference('average', projection=False)
     raw.filter(1., 45., fir_design='firwin')
@@ -1061,11 +1080,12 @@ def brain_connectivity(raw, subject_metadata, normative_stats, target_dir, outpu
     return pdf_path
 
 def preprocess_raw(raw):
-    raw.set_channel_types({'EXT': 'misc'})
+    if 'EXT' in raw.ch_names:
+        raw.set_channel_types({'EXT': 'misc'})
 
     raw.filter(1., 40., fir_design="firwin")
     raw.set_eeg_reference("average", projection=True)
-    raw.set_montage("standard_1020")
+    raw.set_montage("standard_1020", on_missing="ignore")
     return raw
 
 def compute_radar_features(raw):
@@ -2190,7 +2210,7 @@ def save_raw_and_cleaned_data(raw, target_dir: str = "my_dir" ):
     start = 45,
     scalings="45e-6",
     title="Raw EEG (All Channels)",
-    show=True,
+    show=False,
     clipping = 2,
     show_scrollbars = False
     )
@@ -2204,7 +2224,7 @@ def save_raw_and_cleaned_data(raw, target_dir: str = "my_dir" ):
     start = 45,
     scalings="45e-6",
     title="Raw EEG (All Channels)",
-    show=True,
+    show=False,
     clipping = 2,
     show_scrollbars = False
     )
@@ -2226,7 +2246,7 @@ def save_raw_and_cleaned_data(raw, target_dir: str = "my_dir" ):
         n_channels=20,
         duration=15,
         title="Filtered EEG (0.5 - 45 Hz)",
-        show=True,
+        show=False,
         scalings = "45e-6",
         start =45,
         color = 'darkblue',
@@ -2263,7 +2283,7 @@ def plot_component_analysis(raw, ica, component_idx,  dipole_list, trans, destin
     
     ax_time.plot(times, data_uv, color='black', lw=0.6)
     ax_time.set_title(f'Time series - [ Component {component_idx + 1} ]', loc='center', fontweight='bold')
-    ax_time.set_ylabel('EEG ($\mu V$)')
+    ax_time.set_ylabel(r'EEG ($\mu V$)')
     ax_time.set_xlabel('Time (s)')
     # ax_time.set_ylim([-45, 45])
     # ax_time.set_yticks(np.arange(-45, 45+ 5, 40))
@@ -2281,7 +2301,7 @@ def plot_component_analysis(raw, ica, component_idx,  dipole_list, trans, destin
     ax_psd.plot(psd.freqs, psd_data, color='black', lw=1)
     ax_psd.set_title('Power spectrum')
     ax_psd.set_xlabel('Frequency (Hz)')
-    ax_psd.set_ylabel('Power ($\mu V^2/Hz$)')
+    ax_psd.set_ylabel(r'Power ($\mu V^2/Hz$)')
     ax_psd.grid(True, alpha=0.3)
 
     # --- 3. TOPOMAP (Bottom Row, Center-Left) ---
@@ -2306,8 +2326,7 @@ def plot_component_analysis(raw, ica, component_idx,  dipole_list, trans, destin
     # current_dipole.plot_locations(trans=trans, subject='fsaverage', mode='outlines', ax = ax_dip_list)
 
 
-    fs_dir = fetch_fsaverage()
-    aseg_path = fs_dir / "mri" / "aparc+aseg.mgz"
+    aseg_path = fsaverage_path / "mri" / "aparc+aseg.mgz"
 
     aseg_img = nib.load(aseg_path)
     aseg_data = aseg_img.get_fdata()
@@ -2382,12 +2401,32 @@ def save_ica_components(raw, dipoles, target_dir: str = 'my_dir'):
     destination = Path(f"{target_dir}/{plots_path}")
     destination.mkdir(exist_ok=True)
         
-    raw_good_channels = raw.copy().set_channel_types({'EXT': 'misc'})
-  
-    n_components = 19
-    random_state = 42
-    montage = mne.channels.make_standard_montage('standard_1020')
+    raw_good_channels = raw.copy()
+    if 'EXT' in raw_good_channels.ch_names:
+        raw_good_channels.set_channel_types({'EXT': 'misc'})
 
+    raw_good_channels.pick_types(eeg=True, exclude='bads')
+
+    # match_case=False: maps EDF mixed-case names (Af7, Fc3, Cp1) to the
+    # montage equivalents (AF7, FC3, CP1) that standard_1020 actually uses.
+    montage = mne.channels.make_standard_montage('standard_1020')
+    raw_good_channels.set_montage(montage, match_case=False, on_missing="ignore")
+
+    # Drop channels whose 3-D position is zero OR NaN after montage assignment.
+    # np.any(NaN) == True so a NaN-loc channel would pass a plain `not np.any`
+    # check — catch both explicitly.
+    def _has_valid_loc(ch):
+        loc = ch['loc'][:3]
+        return np.any(loc) and not np.any(np.isnan(loc))
+
+    no_loc = [ch['ch_name'] for ch in raw_good_channels.info['chs']
+              if not _has_valid_loc(ch)]
+    if no_loc:
+        print(f"ICA: dropping {len(no_loc)} channels with missing positions: {no_loc}")
+        raw_good_channels.drop_channels(no_loc)
+
+    n_components = min(19, len(raw_good_channels.ch_names) - 1)
+    random_state = 42
 
     ica = ICA(
         n_components=n_components,
@@ -2396,14 +2435,29 @@ def save_ica_components(raw, dipoles, target_dir: str = 'my_dir'):
         max_iter="auto",
     )
     ica.fit(raw_good_channels)
-    with ica.info._unlock():
-        ica.info['dev_head_t'] = mne.transforms.Transform('meg', 'head', np.eye(4))
 
-    ica_eeg_info = ica.info.copy()
-    mne.pick_info(ica_eeg_info, mne.pick_types(ica_eeg_info, eeg=True, exclude='bads'), copy=False)
+    # Build ica_eeg_info directly from raw_good_channels — guaranteed valid locs.
+    eeg_picks = mne.pick_types(raw_good_channels.info, eeg=True, exclude='bads')
+    ica_eeg_info = mne.pick_info(raw_good_channels.info, eeg_picks)
+    with ica_eeg_info._unlock():
+        ica_eeg_info['dev_head_t'] = mne.transforms.Transform('meg', 'head', np.eye(4))
 
-    ica_eeg_info.set_montage(montage)
-    cov = mne.make_ad_hoc_cov(raw_good_channels.info)
+    # components rows correspond 1-to-1 with ica_eeg_info channels.
+    # Run a final sync: if any channel slipped through with an invalid loc,
+    # drop it from both components and ica_eeg_info so EvokedArray never
+    # sees a missing location.
+    components = ica.get_components()   # shape: (n_channels, n_components_)
+    valid_idx = [j for j, ch in enumerate(ica_eeg_info['chs'])
+                 if _has_valid_loc(ch)]
+    if len(valid_idx) < len(ica_eeg_info['chs']):
+        dropped = [ica_eeg_info['chs'][j]['ch_name']
+                   for j in range(len(ica_eeg_info['chs'])) if j not in valid_idx]
+        print(f"Dipole fit: removing {len(dropped)} channels still missing locs: {dropped}")
+        ica_eeg_info = mne.pick_info(ica_eeg_info, valid_idx)
+        components = components[valid_idx, :]
+
+    # Covariance built from the same info as ica_eeg_info — channel lists match.
+    cov = mne.make_ad_hoc_cov(ica_eeg_info)
 
     components = ica.get_components()
     
@@ -2641,6 +2695,8 @@ def band_topomaps(
     plot_frequency_maps(raw, psd_data, freqs, normative_abs_log_freq, target_dir = target_dir, cmap=cmap)
     plot_frequency_maps(raw, psd_data, freqs, normative_rel_freq, target_dir= target_dir, is_relative = True,
                         total_power=total_power, cmap=cmap)
+
+                        
 def main():
     # Define your directory name here
     

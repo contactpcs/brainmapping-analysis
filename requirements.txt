@@ -4,6 +4,10 @@ pandas
 matplotlib
 nibabel
 mne-connectivity
+defusedxml
 python-docx
 reportlab
 docx2pdf
+fastapi
+uvicorn[standard]
+python-multipart

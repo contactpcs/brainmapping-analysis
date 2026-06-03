@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EEG Analysis</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #f0f2f5;
+      color: #1a1a2e;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 2rem 1rem;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+    header h1 { font-size: 1.8rem; font-weight: 700; color: #0f3460; }
+    header p  { color: #555; margin-top: 0.4rem; font-size: 0.95rem; }
+
+    .card {
+      background: #fff;
+      border-radius: 12px;
+      box-shadow: 0 2px 16px rgba(0,0,0,0.08);
+      padding: 2rem;
+      width: 100%;
+      max-width: 640px;
+      margin-bottom: 1.5rem;
+    }
+
+    /* ── Drop zone ───────────────────────────────── */
+    #drop-zone {
+      border: 2px dashed #a0aec0;
+      border-radius: 10px;
+      padding: 3rem 1rem;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.2s, background 0.2s;
+    }
+    #drop-zone.dragover { border-color: #0f3460; background: #eef2ff; }
+    #drop-zone svg { display: block; margin: 0 auto 1rem; color: #a0aec0; }
+    #drop-zone p   { color: #718096; font-size: 0.95rem; }
+    #drop-zone strong { color: #0f3460; }
+    #file-input { display: none; }
+    #filename-label {
+      margin-top: 0.75rem;
+      font-size: 0.88rem;
+      color: #2d3748;
+      font-weight: 600;
+      min-height: 1.2em;
+    }
+
+    /* ── Button ──────────────────────────────────── */
+    button {
+      display: block;
+      width: 100%;
+      margin-top: 1.2rem;
+      padding: 0.8rem;
+      background: #0f3460;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    button:hover:not(:disabled) { background: #16213e; }
+    button:disabled { background: #a0aec0; cursor: not-allowed; }
+
+    /* ── Progress card ───────────────────────────── */
+    #progress-card { display: none; }
+
+    .status-badge {
+      display: inline-block;
+      padding: 0.25rem 0.75rem;
+      border-radius: 99px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .badge-queued   { background: #edf2f7; color: #718096; }
+    .badge-running  { background: #ebf8ff; color: #2b6cb0; }
+    .badge-done     { background: #f0fff4; color: #276749; }
+    .badge-failed   { background: #fff5f5; color: #c53030; }
+
+    .step-text {
+      margin-top: 0.75rem;
+      font-size: 0.95rem;
+      color: #4a5568;
+      min-height: 1.3em;
+    }
+
+    /* spinner */
+    .spinner {
+      display: inline-block;
+      width: 14px; height: 14px;
+      border: 2px solid #bee3f8;
+      border-top-color: #2b6cb0;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      margin-right: 6px;
+      vertical-align: middle;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* progress bar */
+    .progress-bar-wrap {
+      margin-top: 1rem;
+      background: #edf2f7;
+      border-radius: 99px;
+      height: 6px;
+      overflow: hidden;
+    }
+    .progress-bar-fill {
+      height: 100%;
+      border-radius: 99px;
+      background: linear-gradient(90deg, #0f3460, #2b6cb0);
+      width: 0%;
+      transition: width 0.5s ease;
+    }
+
+    /* ── Outputs ─────────────────────────────────── */
+    #outputs-card { display: none; }
+    #outputs-card h2 { font-size: 1rem; font-weight: 700; margin-bottom: 1rem; color: #0f3460; }
+
+    .output-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.6rem 0;
+      border-bottom: 1px solid #edf2f7;
+    }
+    .output-item:last-child { border-bottom: none; }
+    .output-name { font-size: 0.88rem; color: #2d3748; word-break: break-all; }
+    .dl-btn {
+      display: inline-block;
+      width: auto;
+      margin: 0;
+      padding: 0.35rem 0.9rem;
+      font-size: 0.82rem;
+      border-radius: 6px;
+      background: #0f3460;
+      color: #fff;
+      text-decoration: none;
+      font-weight: 600;
+      flex-shrink: 0;
+      margin-left: 1rem;
+    }
+    .dl-btn:hover { background: #16213e; }
+
+    /* warnings */
+    #warnings { margin-top: 1rem; }
+    .warn-item {
+      background: #fffbeb;
+      border-left: 3px solid #d69e2e;
+      padding: 0.5rem 0.75rem;
+      font-size: 0.82rem;
+      color: #744210;
+      border-radius: 0 6px 6px 0;
+      margin-bottom: 0.5rem;
+    }
+
+    /* error */
+    #error-box {
+      background: #fff5f5;
+      border-left: 3px solid #c53030;
+      padding: 0.75rem;
+      font-size: 0.82rem;
+      color: #c53030;
+      border-radius: 0 6px 6px 0;
+      margin-top: 1rem;
+      white-space: pre-wrap;
+      max-height: 200px;
+      overflow-y: auto;
+      display: none;
+    }
+
+    footer {
+      margin-top: 1rem;
+      font-size: 0.78rem;
+      color: #a0aec0;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>EEG Analysis</h1>
+  <p>Upload a <strong>.nedf</strong> or <strong>.edf</strong> file to generate a full EEG report</p>
+</header>
+
+<!-- Upload card -->
+<div class="card" id="upload-card">
+  <div id="drop-zone">
+    <svg width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round"
+        d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5"/>
+    </svg>
+    <p>Drag &amp; drop your <strong>.nedf</strong> or <strong>.edf</strong> file here<br/>or <strong>click to browse</strong></p>
+    <input type="file" id="file-input" accept=".nedf,.edf" />
+    <div id="filename-label"></div>
+  </div>
+  <button id="upload-btn" disabled>Upload &amp; Analyze</button>
+</div>
+
+<!-- Progress card -->
+<div class="card" id="progress-card">
+  <div style="display:flex;align-items:center;justify-content:space-between;">
+    <span style="font-weight:700;color:#0f3460;">Analysis progress</span>
+    <span class="status-badge badge-queued" id="status-badge">Queued</span>
+  </div>
+  <div class="step-text" id="step-text">Waiting…</div>
+  <div class="progress-bar-wrap">
+    <div class="progress-bar-fill" id="progress-fill"></div>
+  </div>
+  <div id="error-box"></div>
+</div>
+
+<!-- Results card -->
+<div class="card" id="outputs-card">
+  <h2>Generated reports</h2>
+  <div id="outputs-list"></div>
+  <div id="warnings"></div>
+  <button id="new-btn" style="margin-top:1.5rem;background:#276749;">Analyze another file</button>
+</div>
+
+<footer>Analysis typically takes 30–60 minutes (ICA + sLORETA)</footer>
+
+<script>
+  const dropZone   = document.getElementById('drop-zone');
+  const fileInput  = document.getElementById('file-input');
+  const filenameLabel = document.getElementById('filename-label');
+  const uploadBtn  = document.getElementById('upload-btn');
+  const uploadCard = document.getElementById('upload-card');
+  const progressCard = document.getElementById('progress-card');
+  const outputsCard  = document.getElementById('outputs-card');
+  const statusBadge  = document.getElementById('status-badge');
+  const stepText     = document.getElementById('step-text');
+  const progressFill = document.getElementById('progress-fill');
+  const errorBox     = document.getElementById('error-box');
+  const outputsList  = document.getElementById('outputs-list');
+  const warningsDiv  = document.getElementById('warnings');
+  const newBtn       = document.getElementById('new-btn');
+
+  let selectedFile = null;
+  let pollTimer    = null;
+  let jobId        = null;
+
+  // Approximate step → progress %
+  const STEPS = [
+    'Loading',
+    'Generating raw',
+    'Computing ICA',
+    'Generating band',
+    'Building Word',
+    'Converting DOCX',
+    'Generating brain indicator',
+    'Computing brain connectivity',
+    'Complete',
+  ];
+
+  function stepProgress(stepText) {
+    const idx = STEPS.findIndex(s => stepText.toLowerCase().includes(s.toLowerCase()));
+    if (idx === -1) return 5;
+    return Math.round(5 + (idx / (STEPS.length - 1)) * 95);
+  }
+
+  // ── File selection ─────────────────────────────────────────────────────────
+  dropZone.addEventListener('click', () => fileInput.click());
+  fileInput.addEventListener('change', () => handleFile(fileInput.files[0]));
+
+  dropZone.addEventListener('dragover', e => {
+    e.preventDefault();
+    dropZone.classList.add('dragover');
+  });
+  dropZone.addEventListener('dragleave', () => dropZone.classList.remove('dragover'));
+  dropZone.addEventListener('drop', e => {
+    e.preventDefault();
+    dropZone.classList.remove('dragover');
+    handleFile(e.dataTransfer.files[0]);
+  });
+
+  function handleFile(f) {
+    if (!f) return;
+    if (!f.name.toLowerCase().endsWith('.nedf') && !f.name.toLowerCase().endsWith('.edf')) {
+      alert('Please select a .nedf or .edf file.');
+      return;
+    }
+    selectedFile = f;
+    filenameLabel.textContent = f.name;
+    uploadBtn.disabled = false;
+  }
+
+  // ── Upload ─────────────────────────────────────────────────────────────────
+  uploadBtn.addEventListener('click', async () => {
+    if (!selectedFile) return;
+
+    const fd = new FormData();
+    fd.append('file', selectedFile);
+
+    uploadBtn.disabled = true;
+    uploadBtn.textContent = 'Uploading…';
+
+    try {
+      const res = await fetch('/analyze', { method: 'POST', body: fd });
+      if (!res.ok) {
+        const err = await res.json();
+        throw new Error(err.detail || 'Upload failed');
+      }
+      const data = await res.json();
+      jobId = data.job_id;
+
+      uploadCard.style.display  = 'none';
+      progressCard.style.display = 'block';
+
+      pollStatus();
+    } catch (e) {
+      alert('Error: ' + e.message);
+      uploadBtn.disabled = false;
+      uploadBtn.textContent = 'Upload & Analyze';
+    }
+  });
+
+  // ── Polling ────────────────────────────────────────────────────────────────
+  function pollStatus() {
+    pollTimer = setTimeout(async () => {
+      try {
+        const res  = await fetch(`/status/${jobId}`);
+        const data = await res.json();
+        updateUI(data);
+
+        if (data.status === 'running' || data.status === 'queued') {
+          pollStatus();
+        }
+      } catch {
+        pollStatus(); // retry on network hiccup
+      }
+    }, 3000);
+  }
+
+  const BADGE_CLASS = {
+    queued:  'badge-queued',
+    running: 'badge-running',
+    done:    'badge-done',
+    failed:  'badge-failed',
+  };
+
+  function updateUI(data) {
+    // Badge
+    statusBadge.className = 'status-badge ' + (BADGE_CLASS[data.status] || 'badge-queued');
+    statusBadge.textContent = data.status.charAt(0).toUpperCase() + data.status.slice(1);
+
+    // Step text
+    const spin = data.status === 'running'
+      ? '<span class="spinner"></span>'
+      : '';
+    stepText.innerHTML = spin + (data.step || '');
+
+    // Progress bar
+    progressFill.style.width = data.status === 'done'  ? '100%'
+                              : data.status === 'failed' ? '100%'
+                              : stepProgress(data.step || '') + '%';
+    if (data.status === 'failed') progressFill.style.background = '#c53030';
+
+    // Error
+    if (data.error) {
+      errorBox.style.display = 'block';
+      errorBox.textContent   = data.error;
+    }
+
+    // Done → show outputs
+    if (data.status === 'done') {
+      progressCard.style.display = 'none';
+      outputsCard.style.display  = 'block';
+
+      outputsList.innerHTML = '';
+      (data.outputs || []).forEach(f => {
+        const name = f.split('/').pop();
+        const div = document.createElement('div');
+        div.className = 'output-item';
+        div.innerHTML = `
+          <span class="output-name">${name}</span>
+          <a class="dl-btn" href="/download/${jobId}/${encodeURIComponent(f)}" download="${name}">
+            Download
+          </a>`;
+        outputsList.appendChild(div);
+      });
+
+      warningsDiv.innerHTML = '';
+      (data.warnings || []).forEach(w => {
+        const d = document.createElement('div');
+        d.className = 'warn-item';
+        d.textContent = w;
+        warningsDiv.appendChild(d);
+      });
+    }
+  }
+
+  // ── Reset ──────────────────────────────────────────────────────────────────
+  newBtn.addEventListener('click', () => {
+    clearTimeout(pollTimer);
+    jobId = null; selectedFile = null;
+    fileInput.value = '';
+    filenameLabel.textContent = '';
+    uploadBtn.disabled = true;
+    uploadBtn.textContent = 'Upload & Analyze';
+    errorBox.style.display = 'none';
+    errorBox.textContent   = '';
+    progressFill.style.width = '0%';
+    progressFill.style.background = '';
+    outputsCard.style.display  = 'none';
+    progressCard.style.display = 'none';
+    uploadCard.style.display   = 'block';
+  });
+</script>
+</body>
+</html>
