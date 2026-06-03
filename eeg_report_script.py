@@ -1780,7 +1780,7 @@ def make_doc(base_name, raw, image_folder_path, output_doc, icons_path):
     plot_image_path = Path(f"{image_folder_path}/plots")
     plot_image_path.mkdir(exist_ok=True)
     # print(plot_image_path)
-    icons_path = Path(f"{icons_path}") # for now icons path should be provided (this is where the sozo logo will be there)
+    icons_path = Path(f"{icons_path}")
     icons_path.mkdir(exist_ok=True)
     print(icons_path)
     parts = base_name.split("_", 1)
@@ -1854,25 +1854,18 @@ def make_doc(base_name, raw, image_folder_path, output_doc, icons_path):
     p_center = center_cell.paragraphs[0]
     p_center.alignment = WD_ALIGN_PARAGRAPH.CENTER
 
-    run = p_center.add_run()
-    # run.add_picture(rf"{icons_path}/Sozo Logo-01.png", width=Inches(2.066929), height = Inches(1.47635))
-    add_floating_image(
-    p_center, 
-    rf"{icons_path}/Sozo Logo-01.png", 
-    width=Cm(5.25), 
-    height=Cm(3.75),
-    h_pos="center",
-    h_rel = "margin",
-    v_pos = Cm(-1.58),
-    v_rel = "paragraph"
-)   
+    run = p_center.add_run("neurowellness")
+    run.bold = True
+    run.font.size = Pt(18)
+    run.font.color.rgb = RGBColor(0, 147, 214)
+    run.font.name = "Montserrat"
+
     p_right = right_cell.paragraphs[0]
     p_right.alignment = WD_ALIGN_PARAGRAPH.RIGHT
     # run.add_break(WD_BREAK.LINE)
     # run = p_right.add_run()
     # run.text = measurement_date.strftime("%d-%m-%Y")
     run = p_right.add_run()
-    # run.add_picture(rf"{icons_path}/Sozo Logo-01.png", width=Inches(2.066929), height = Inches(1.47635))
     add_floating_image(
     p_center, 
     rf"{icons_path}/Lines5.png", 
@@ -1910,19 +1903,11 @@ def make_doc(base_name, raw, image_folder_path, output_doc, icons_path):
     p_center = center_cell.paragraphs[0]
     p_center.alignment = WD_ALIGN_PARAGRAPH.CENTER
 
-    run = p_center.add_run()
-    # run.add_picture(rf"{icons_path}/Sozo Logo-01.png", width=Inches(2.066929), height = Inches(1.47635))
-    add_floating_image(
-    p_center, 
-    rf"{icons_path}/Sozo Logo-01.png", 
-    width=Cm(5.25), 
-    height=Cm(3.75),
-    h_pos="center",
-    h_rel = "margin",
-    v_pos = Cm(-1.58),
-    v_rel = "paragraph"
-
-)
+    run = p_center.add_run("neurowellness")
+    run.bold = True
+    run.font.size = Pt(18)
+    run.font.color.rgb = RGBColor(0, 147, 214)
+    run.font.name = "Montserrat"
     run.add_break(WD_BREAK.LINE)
     run = p_right.add_run()
     run.text = measurement_date.strftime("%d-%m-%Y")
@@ -1951,10 +1936,9 @@ def make_doc(base_name, raw, image_folder_path, output_doc, icons_path):
     p_left.alignment = WD_ALIGN_PARAGRAPH.LEFT
 
     run = p_left.add_run()
-    # run.add_picture(rf"{icons_path}/Sozo Logo-01.png", width=Inches(2.066929), height = Inches(1.47635))
     add_floating_image(
-    p_left, 
-    rf"{icons_path}/Graphics 1.png", 
+    p_left,
+    rf"{icons_path}/Graphics 1.png",
     width=Cm(7.93), 
     height=Cm(3.31),
     h_pos=Cm(-2.14),
@@ -2032,10 +2016,9 @@ def make_doc(base_name, raw, image_folder_path, output_doc, icons_path):
     p_left.alignment = WD_ALIGN_PARAGRAPH.LEFT
 
     run = p_left.add_run()
-    # run.add_picture(rf"{icons_path}/Sozo Logo-01.png", width=Inches(2.066929), height = Inches(1.47635))
     add_floating_image(
-    p_left, 
-    rf"{icons_path}/Graphics 1.png", 
+    p_left,
+    rf"{icons_path}/Graphics 1.png",
     width=Cm(7.93), 
     height=Cm(3.31),
     h_pos=Cm(-2.14),
