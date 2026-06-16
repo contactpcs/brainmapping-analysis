@@ -8,6 +8,9 @@ import pandas as pd
 import matplotlib
 matplotlib.use('Agg')  # headless backend — must be before any plt import
 import matplotlib.pyplot as plt
+
+# Use pyvista (not pyvistaqt) so 3-D brain rendering works on headless EC2
+mne.viz.set_3d_backend('pyvista')
 import nibabel as nib
 
 
@@ -64,7 +67,8 @@ from matplotlib.patches import FancyBboxPatch
 from docx.oxml import parse_xml
 from docx.oxml.ns import nsdecls
 
-from docx2pdf import convert
+import subprocess
+import shutil
 
 
 REPORT_DIR = " Report"
@@ -254,11 +258,34 @@ bem_sol = mne.make_bem_solution(bem)
 
 # HELPER FUNCTIONS
 def doc_to_pdf(input_doc, output_pdf, target_dir):
-    input_dir = f"{target_dir}/{input_doc}"
-    out_dir = f"{target_dir}/{output_pdf}"
-    print("doc name:", input_dir)
-    print("pdf name:", out_dir)
-    convert(input_dir, out_dir)
+    input_path = os.path.join(target_dir, input_doc)
+    print("doc name:", input_path)
+    print("pdf name:", os.path.join(target_dir, output_pdf))
+
+    # Find soffice — checks PATH then common install locations
+    soffice = shutil.which("soffice") or shutil.which("libreoffice")
+    for candidate in [
+        "/opt/libreoffice7.6/program/soffice",
+        "/opt/libreoffice7.5/program/soffice",
+        "/usr/lib/libreoffice/program/soffice",
+        "/Applications/LibreOffice.app/Contents/MacOS/soffice",
+    ]:
+        if not soffice and os.path.isfile(candidate):
+            soffice = candidate
+            break
+
+    if not soffice:
+        raise FileNotFoundError(
+            "libreoffice not found. Install it: "
+            "https://www.libreoffice.org/download/download-libreoffice/"
+        )
+
+    subprocess.run(
+        [soffice, "--headless", "--convert-to", "pdf",
+         "--outdir", target_dir, input_path],
+        check=True,
+        timeout=120,
+    )
 
 
 def preprocess_raw(raw):
@@ -1079,13 +1106,25 @@ def brain_connectivity(raw, subject_metadata, normative_stats, target_dir, outpu
     # return False
     return pdf_path
 
+def _strip_ref_suffix(raw):
+    """Rename channels: strip -REF/-ref so standard_1020 montage matches."""
+    rename = {
+        ch: ch.replace('-REF', '').replace('-ref', '')
+        for ch in raw.ch_names
+        if '-REF' in ch or '-ref' in ch
+    }
+    if rename:
+        raw.rename_channels(rename)
+
+
 def preprocess_raw(raw):
     if 'EXT' in raw.ch_names:
         raw.set_channel_types({'EXT': 'misc'})
 
+    _strip_ref_suffix(raw)
     raw.filter(1., 40., fir_design="firwin")
     raw.set_eeg_reference("average", projection=True)
-    raw.set_montage("standard_1020", on_missing="ignore")
+    raw.set_montage("standard_1020", match_case=False, on_missing="ignore")
     return raw
 
 def compute_radar_features(raw):
@@ -1512,10 +1551,11 @@ def plot_3d_brain(stc_z, out_png, hemi="both"):
         subjects_dir=subjects_dir,
         hemi=hemi,
         surface="inflated",
-        smoothing_steps=10,       
+        smoothing_steps=10,
         time_viewer=False,
         size=(900, 700),
         background="white",
+        offscreen=True,
         clim=dict(
             kind="value",
             lims=[-3, 0, 3]         # Z-score scale
@@ -1540,7 +1580,8 @@ def plot_axial_slices(stc_z, out_png):
         background="white",
         colorbar=True,
         time_label="",
-        size=(800, 600)
+        size=(800, 600),
+        offscreen=True,
     )
 
     # Save screenshot
@@ -1781,8 +1822,6 @@ def make_doc(base_name, raw, image_folder_path, output_doc, icons_path):
     plot_image_path.mkdir(exist_ok=True)
     # print(plot_image_path)
     icons_path = Path(f"{icons_path}")
-    icons_path.mkdir(exist_ok=True)
-    print(icons_path)
     parts = base_name.split("_", 1)
     patient_id, patient_name = (parts[0], parts[1]) if len(parts) > 1 else (None, None)
 
@@ -1866,16 +1905,6 @@ def make_doc(base_name, raw, image_folder_path, output_doc, icons_path):
     # run = p_right.add_run()
     # run.text = measurement_date.strftime("%d-%m-%Y")
     run = p_right.add_run()
-    add_floating_image(
-    p_center, 
-    rf"{icons_path}/Lines5.png", 
-    width=Cm(6.45), 
-    height=Cm(6.37),
-    h_pos=Cm(13.82),
-    h_rel = "column",
-    v_pos = Cm(-1.2),
-    v_rel = "paragraph"
-)   
     # Main header
     header = section.header
     header.is_linked_to_previous = False
@@ -1935,18 +1964,6 @@ def make_doc(base_name, raw, image_folder_path, output_doc, icons_path):
     p_left = left_cell.paragraphs[0]
     p_left.alignment = WD_ALIGN_PARAGRAPH.LEFT
 
-    run = p_left.add_run()
-    add_floating_image(
-    p_left,
-    rf"{icons_path}/Graphics 1.png",
-    width=Cm(7.93), 
-    height=Cm(3.31),
-    h_pos=Cm(-2.14),
-    h_rel = "page",
-    v_pos = Cm(-1.52),
-    v_rel = "paragraph",
-
-    )
     # --- YOUR CENTERED TEXT SECTION ---
     p_center = center_cell.paragraphs[0]
     p_center.alignment = WD_ALIGN_PARAGRAPH.CENTER
@@ -1956,16 +1973,14 @@ def make_doc(base_name, raw, image_folder_path, output_doc, icons_path):
     run1.bold = True
     run1.font.size = Pt(9)
     run1.font.color.rgb = RGBColor(0, 0, 0)
-    run1.font.name = "Montserrat"   # or "Arial Black" if Montserrat not installed
-
+    run1.font.name = "Montserrat"
 
     # Line 2: tailored for you.
     run2 = p_center.add_run("tailored for you.")
     run2.bold = True
     run2.font.size = Pt(9)
-    run2.font.color.rgb = RGBColor(30, 150, 190)  # blue tone
+    run2.font.color.rgb = RGBColor(30, 150, 190)
     run2.font.name = "Montserrat"
-
 
     p = right_cell.paragraphs[0]
     p.alignment = WD_ALIGN_PARAGRAPH.RIGHT
@@ -2015,18 +2030,6 @@ def make_doc(base_name, raw, image_folder_path, output_doc, icons_path):
     p_left = left_cell.paragraphs[0]
     p_left.alignment = WD_ALIGN_PARAGRAPH.LEFT
 
-    run = p_left.add_run()
-    add_floating_image(
-    p_left,
-    rf"{icons_path}/Graphics 1.png",
-    width=Cm(7.93), 
-    height=Cm(3.31),
-    h_pos=Cm(-2.14),
-    h_rel = "page",
-    v_pos = Cm(-1.52),
-    v_rel = "paragraph",
-
-    )
     # --- YOUR CENTERED TEXT SECTION ---
     p_center = center_cell.paragraphs[0]
     p_center.alignment = WD_ALIGN_PARAGRAPH.CENTER
@@ -2036,13 +2039,13 @@ def make_doc(base_name, raw, image_folder_path, output_doc, icons_path):
     run1.bold = True
     run1.font.size = Pt(9)
     run1.font.color.rgb = RGBColor(0, 0, 0)
-    run1.font.name = "Montserrat"   # or "Arial Black" if Montserrat not installed
+    run1.font.name = "Montserrat"
 
     # Line 2: tailored for you.
     run2 = p_center.add_run("tailored for you.")
     run2.bold = True
     run2.font.size = Pt(9)
-    run2.font.color.rgb = RGBColor(30, 150, 190)  # blue tone
+    run2.font.color.rgb = RGBColor(30, 150, 190)
     run2.font.name = "Montserrat"
 
 
@@ -2162,7 +2165,8 @@ def process_nedf_files(extension: str, target_dir: str):
             print(target_dir)
             create_workspace_directory(target_dir)            
             raw = mne.io.read_raw_nedf(file, preload = True)
-            montage = raw.set_montage("standard_1020", on_missing="ignore")
+            _strip_ref_suffix(raw)
+            montage = raw.set_montage("standard_1020", match_case=False, on_missing="ignore")
         
             df = raw.to_data_frame()
             
@@ -2390,8 +2394,7 @@ def save_ica_components(raw, dipoles, target_dir: str = 'my_dir'):
 
     raw_good_channels.pick_types(eeg=True, exclude='bads')
 
-    # match_case=False: maps EDF mixed-case names (Af7, Fc3, Cp1) to the
-    # montage equivalents (AF7, FC3, CP1) that standard_1020 actually uses.
+    _strip_ref_suffix(raw_good_channels)
     montage = mne.channels.make_standard_montage('standard_1020')
     raw_good_channels.set_montage(montage, match_case=False, on_missing="ignore")
 
@@ -2404,6 +2407,11 @@ def save_ica_components(raw, dipoles, target_dir: str = 'my_dir'):
 
     no_loc = [ch['ch_name'] for ch in raw_good_channels.info['chs']
               if not _has_valid_loc(ch)]
+    has_loc = [ch['ch_name'] for ch in raw_good_channels.info['chs']
+               if _has_valid_loc(ch)]
+    if not has_loc:
+        print("ICA: no channels have valid montage positions — skipping save_ica_components")
+        return
     if no_loc:
         print(f"ICA: dropping {len(no_loc)} channels with missing positions: {no_loc}")
         raw_good_channels.drop_channels(no_loc)
