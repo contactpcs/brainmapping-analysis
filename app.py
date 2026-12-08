@@ -41,14 +41,17 @@ async def analyze(file: UploadFile = File(...)):
     job_dir = RESULTS_DIR / job_id
     job_dir.mkdir(parents=True)
 
-    nedf_path = job_dir / file.filename
+    # The client chooses this name. Keep only its last part, so that "../x.nedf"
+    # or an absolute path cannot write outside the job folder.
+    safe_name = Path(file.filename).name
+    nedf_path = job_dir / safe_name
     with open(nedf_path, "wb") as f:
         shutil.copyfileobj(file.file, f)
 
     jobs[job_id] = {
         "status": "queued",
         "step": "Queued — waiting for worker",
-        "file": file.filename,
+        "file": safe_name,
         "outputs": [],
         "warnings": [],
         "error": None,
