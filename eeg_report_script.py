@@ -16,6 +16,7 @@ from pathlib import Path
 
 from mne import get_volume_labels_from_aseg
 from mne.preprocessing import ICA
+import pickle
 from mne.datasets import fetch_fsaverage
 from mne.datasets import utils as mne_dataset_utils
 from mne.viz import plot_topomap
@@ -242,15 +243,25 @@ src = mne.setup_source_space(
 
 
 
-# 3-layer BEM for EEG
-bem = mne.make_bem_model(
-    subject=subject,
-    ico=4,
-    conductivity=(0.3, 0.006, 0.3),  # brain, skull, scalp
-    subjects_dir=subjects_dir
-)
-
-bem_sol = mne.make_bem_solution(bem)
+# 3-layer BEM for EEG. Solving it takes minutes, so it is saved after the first
+# time (about 470 MB; delete the file to rebuild it). It is pickled to keep full
+# precision: mne.write_bem_solution rounds to float32, and that rounding alone
+# moves some dipole fits by more than 10 mm.
+bem_cache = os.path.join(fsaverage_path, 'bem', f'anava-ico4-bem-sol-mne{mne.__version__}.pkl')
+if os.path.exists(bem_cache):
+    with open(bem_cache, 'rb') as f:
+        bem_sol = pickle.load(f)
+else:
+    bem = mne.make_bem_model(
+        subject=subject,
+        ico=4,
+        conductivity=(0.3, 0.006, 0.3),  # brain, skull, scalp
+        subjects_dir=subjects_dir
+    )
+    bem_sol = mne.make_bem_solution(bem)
+    with open(bem_cache + '.tmp', 'wb') as f:
+        pickle.dump(bem_sol, f)
+    os.replace(bem_cache + '.tmp', bem_cache)
 
 # HELPER FUNCTIONS
 def doc_to_pdf(input_doc, output_pdf, target_dir):
@@ -1865,17 +1876,6 @@ def make_doc(base_name, raw, image_folder_path, output_doc, icons_path):
     # run.add_break(WD_BREAK.LINE)
     # run = p_right.add_run()
     # run.text = measurement_date.strftime("%d-%m-%Y")
-    run = p_right.add_run()
-    add_floating_image(
-    p_center, 
-    rf"{icons_path}/Lines5.png", 
-    width=Cm(6.45), 
-    height=Cm(6.37),
-    h_pos=Cm(13.82),
-    h_rel = "column",
-    v_pos = Cm(-1.2),
-    v_rel = "paragraph"
-)   
     # Main header
     header = section.header
     header.is_linked_to_previous = False
@@ -1935,36 +1935,12 @@ def make_doc(base_name, raw, image_folder_path, output_doc, icons_path):
     p_left = left_cell.paragraphs[0]
     p_left.alignment = WD_ALIGN_PARAGRAPH.LEFT
 
-    run = p_left.add_run()
-    add_floating_image(
-    p_left,
-    rf"{icons_path}/Graphics 1.png",
-    width=Cm(7.93), 
-    height=Cm(3.31),
-    h_pos=Cm(-2.14),
-    h_rel = "page",
-    v_pos = Cm(-1.52),
-    v_rel = "paragraph",
-
-    )
     # --- YOUR CENTERED TEXT SECTION ---
     p_center = center_cell.paragraphs[0]
     p_center.alignment = WD_ALIGN_PARAGRAPH.CENTER
 
-    # Line 1: Neuromodulation
-    run1 = p_center.add_run("Neuromodulation ")
-    run1.bold = True
-    run1.font.size = Pt(9)
-    run1.font.color.rgb = RGBColor(0, 0, 0)
-    run1.font.name = "Montserrat"   # or "Arial Black" if Montserrat not installed
 
 
-    # Line 2: tailored for you.
-    run2 = p_center.add_run("tailored for you.")
-    run2.bold = True
-    run2.font.size = Pt(9)
-    run2.font.color.rgb = RGBColor(30, 150, 190)  # blue tone
-    run2.font.name = "Montserrat"
 
 
     p = right_cell.paragraphs[0]
@@ -2015,35 +1991,11 @@ def make_doc(base_name, raw, image_folder_path, output_doc, icons_path):
     p_left = left_cell.paragraphs[0]
     p_left.alignment = WD_ALIGN_PARAGRAPH.LEFT
 
-    run = p_left.add_run()
-    add_floating_image(
-    p_left,
-    rf"{icons_path}/Graphics 1.png",
-    width=Cm(7.93), 
-    height=Cm(3.31),
-    h_pos=Cm(-2.14),
-    h_rel = "page",
-    v_pos = Cm(-1.52),
-    v_rel = "paragraph",
-
-    )
     # --- YOUR CENTERED TEXT SECTION ---
     p_center = center_cell.paragraphs[0]
     p_center.alignment = WD_ALIGN_PARAGRAPH.CENTER
 
-    # Line 1: Neuromodulation
-    run1 = p_center.add_run("Neuromodulation ")
-    run1.bold = True
-    run1.font.size = Pt(9)
-    run1.font.color.rgb = RGBColor(0, 0, 0)
-    run1.font.name = "Montserrat"   # or "Arial Black" if Montserrat not installed
 
-    # Line 2: tailored for you.
-    run2 = p_center.add_run("tailored for you.")
-    run2.bold = True
-    run2.font.size = Pt(9)
-    run2.font.color.rgb = RGBColor(30, 150, 190)  # blue tone
-    run2.font.name = "Montserrat"
 
 
     p = right_cell.paragraphs[0]
@@ -2366,14 +2318,16 @@ def plot_component_analysis(raw, ica, component_idx,  dipole_list, trans, destin
     plt.close() # Close the plot to save memory during the loop
 
 def calc_dipoles(ica, components, ica_eeg_info, cov, bem, trans):
-    picks = mne.pick_types(ica.info, eeg=True, exclude='bads')
+    # Fit every component in one call, one "time point" each. fit_dipole's
+    # costly preparation then runs once instead of once per component.
+    evoked = mne.EvokedArray(components[:, :ica.n_components_], ica_eeg_info, tmin=0)
+    fitted, _ = mne.fit_dipole(evoked, cov, bem, trans, n_jobs=4)
+
     for i in range(ica.n_components_):
-    # for i in range(1):
-        print(i)
-        comp_data = components[:, [i]]
-        
-        comp_evoked = mne.EvokedArray(comp_data, ica_eeg_info, tmin=0)
-        dip, residual = mne.fit_dipole(comp_evoked, cov, bem, trans)
+        one = fitted[i]
+        # Each component is its own dipole at time 0, as the plot titles expect.
+        dip = mne.Dipole(np.zeros(1), one.pos, one.amplitude, one.ori, one.gof,
+                         name=one.name, conf=one.conf, khi2=one.khi2, nfree=one.nfree)
         dipoles.append(dip)
 
         print(f"Component {i}: GOF ( Goodness of Fit) = {dip.gof[0]:.2f}%")
