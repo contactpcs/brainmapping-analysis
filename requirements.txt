@@ -1,0 +1,10 @@
+mne==1.13.2
+numpy==2.5.5
+scipy==1.18.1
+# FastICA backend used by mne.preprocessing.ICA(method="fastica")
+scikit-learn==1.10.0
+# limits BLAS to one thread for bit-identical output
+threadpoolctl==3.8.0
+# tests (edfio writes the synthetic .edf fixtures)
+pytest==9.2.0
+edfio==0.4.18

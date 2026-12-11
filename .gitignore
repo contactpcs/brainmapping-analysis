@@ -1,0 +1,15 @@
+.venv/
+__pycache__/
+.pytest_cache/
+# results and recordings may hold patient data
+*.json
+*.edf
+*.bdf
+.venv/
+__pycache__/
+.pytest_cache/
+*.pyc
+*.edf
+*.nedf
+*result*.json
+hf_results/
