@@ -1,7 +1,10 @@
 """Fixed pipeline settings. Changing any value requires a new PIPELINE_VERSION."""
 
-PIPELINE_VERSION = "0.2.0"
+PIPELINE_VERSION = "0.3.0"
 RANDOM_STATE = 42
+DISCLAIMER = "For research and wellness use. Not a diagnosis. The treating doctor decides."
+VALID_CONDITIONS = ("EC", "EO")
+VALID_VISITS = ("baseline", "followup")
 
 # Strict clinical set (PRD default).
 REQUIRED_CHANNELS_1020 = (
@@ -64,7 +67,7 @@ N_FFT = 500
 N_OVERLAP = 250
 WINDOW = "hamming"
 BANDS = {"delta": (1, 4), "theta": (4, 8), "alpha": (8, 13), "beta": (13, 30)}
-TOTAL_BAND = (1, 30)
+TOTAL_BAND = (1, 40)
 
 # Step 7: measures
 ASYMMETRY_PAIR = ("F3", "F4")  # (left, right)
@@ -74,8 +77,8 @@ PAF_BAND = (7, 13)
 MEASURES = (
     "frontal_alpha_asymmetry",
     "theta_alpha_ratio",
-    "posterior_relative_alpha",
-    "frontal_relative_beta",
+    "alpha_power",
+    "beta_power",
     "peak_alpha_frequency",
 )
 

@@ -40,8 +40,8 @@ def affected_measures(channels):
     sites = {
         "frontal_alpha_asymmetry": config.ASYMMETRY_PAIR,
         "theta_alpha_ratio": config.FRONTAL,
-        "posterior_relative_alpha": config.POSTERIOR,
-        "frontal_relative_beta": config.FRONTAL,
+        "alpha_power": config.POSTERIOR,
+        "beta_power": config.FRONTAL,
         "peak_alpha_frequency": config.POSTERIOR,
     }
     return [name for name in config.MEASURES if set(channels) & set(sites[name])]

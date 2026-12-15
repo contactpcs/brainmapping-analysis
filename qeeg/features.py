@@ -29,7 +29,7 @@ def band_power(psd, freqs, band):
 
 
 def relative_power(psd, freqs, band_name):
-    """Band power divided by 1-30 Hz power, per channel."""
+    """Band power divided by 1-40 Hz total power, per channel."""
     return band_power(psd, freqs, config.BANDS[band_name]) / band_power(psd, freqs, config.TOTAL_BAND)
 
 

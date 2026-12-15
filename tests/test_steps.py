@@ -18,6 +18,7 @@ from qeeg.scoring import classify, score
     "raw_name, expected",
     [
         ("EEG Fp1-REF", "Fp1"), ("EEG-FZ-LE", "Fz"), ("cz-AVG", "Cz"), ("O1-M2", "O1"),
+        ("EEG Fp1-A1A2", "Fp1"), ("EEG T3-A1A2", "T7"), ("O2-A1", "O2"),
         ("T3", "T7"), ("T4-A", None), ("T5", "P7"), ("EEG T6-M1", "P8"),
         ("EXT", None), ("X", None), ("LOC-A2", None), ("A1", None), ("ECG", None),
     ],
@@ -106,8 +107,10 @@ def test_more_than_three_bad_channels_fails(tmp_path):
     raw._data[raw.ch_names.index("P3")] *= 40.0
     result = run_pipeline(write_edf(raw, tmp_path / "bad.edf"))
     assert result["status"] == "failed"
-    assert sorted(result["bad_channels"]) == ["C3", "C4", "Cz", "P3"]
-    assert result["measures"] is None
+    assert "Re-record needed" in result["failure_reason"]
+    assert result["bad_channels"] == 4
+    assert sorted(result["bad_channel_names"]) == ["C3", "C4", "Cz", "P3"]
+    assert result["measures"] is result["z_scores"] is result["bands"] is result["map_values"] is None
 
 
 def test_too_little_clean_data_fails():
@@ -177,8 +180,8 @@ def test_five_measures_to_four_decimals():
         "frontal_alpha_asymmetry": np.log(8.0**2) - np.log(4.0**2),
         "theta_alpha_ratio": sum(amps[c][0] ** 2 for c in config.FRONTAL)
         / sum(amps[c][1] ** 2 for c in config.FRONTAL),
-        "posterior_relative_alpha": np.mean([relative(c, 1) for c in config.POSTERIOR]),
-        "frontal_relative_beta": np.mean([relative(c, 2) for c in config.FRONTAL]),
+        "alpha_power": np.mean([relative(c, 1) for c in config.POSTERIOR]),
+        "beta_power": np.mean([relative(c, 2) for c in config.FRONTAL]),
         "peak_alpha_frequency": 10.0,
     }
     for name, value in expected.items():
@@ -187,8 +190,8 @@ def test_five_measures_to_four_decimals():
 
 @pytest.mark.parametrize(
     "z, band",
-    [(0, "typical"), (-1.49, "typical"), (1.5, "mildly_different"),
-     (-2.5, "mildly_different"), (2.51, "clearly_different")],
+    [(0, "typical"), (-1.49, "typical"), (1.5, "mildly different"),
+     (-2.5, "mildly different"), (2.51, "clearly different")],
 )
 def test_classify(z, band):
     assert classify(z) == band
@@ -205,27 +208,40 @@ def test_reference_rules():
     for missing in (None, few):
         scored = score(measures, psd, freqs, epochs.ch_names, missing)
         assert scored["reference_status"] == "Reference being built"
-        assert scored["z_scores"] is scored["bands"] is scored["map_values"] is None
+        assert scored["z_scores"] is scored["bands"] is None
+        assert set(scored["map_values"]) == set(config.REQUIRED_CHANNELS_1020)
+        assert all(
+            entry["z_rel_alpha"] is None and entry["z_rel_theta"] is None
+            for entry in scored["map_values"].values()
+        )
 
     scored = score(measures, psd, freqs, epochs.ch_names, reference)
     assert scored["reference_status"] == "Provisional reference, n=10"
     assert scored["z_scores"]["peak_alpha_frequency"] == 20.0
-    assert scored["map_values"] is None  # no per-channel reference supplied
+    assert all(
+        entry["z_rel_alpha"] is None and entry["z_rel_theta"] is None
+        for entry in scored["map_values"].values()
+    )
 
     for key in ("alpha_rel", "theta_rel"):
         reference[key] = {ch: dict(stats) for ch in config.REQUIRED_CHANNELS_1020}
     scored = score(measures, psd, freqs, epochs.ch_names, reference)
-    assert len(scored["map_values"]["relative_alpha"]) == 19
-    assert len(scored["map_values"]["relative_theta"]) == 19
+    assert len(scored["map_values"]) == 19
+    assert all(
+        isinstance(entry["z_rel_alpha"], float) and isinstance(entry["z_rel_theta"], float)
+        for entry in scored["map_values"].values()
+    )
 
 
 def test_pipeline_end_to_end(edf_path):
     result = run_pipeline(edf_path)
     assert result["status"] == "done", result["failure_reason"]
-    assert result["bad_channels"] == result["warnings"] == []
-    assert result["pipeline_version"] == "0.2.0"
+    assert result["bad_channels"] == 0
+    assert result["bad_channel_names"] == result["warnings"] == []
+    assert result["pipeline_version"] == config.PIPELINE_VERSION
     assert result["quality_pct"] >= 85
     assert result["measures"]["peak_alpha_frequency"] == 10.0
+    assert result["disclaimer"] == config.DISCLAIMER
     assert result["processing_log"][1] == (
         f"Loaded 23 channels at {SFREQ} Hz; retained 19 standard_1020 channels."
     )
@@ -240,7 +256,7 @@ def research_edf(tmp_path_factory):
 def test_research_recording_fails_with_clinical_defaults(research_edf):
     result = run_pipeline(research_edf)
     assert result["status"] == "failed"
-    assert result["failure_reason"] == "Missing required channels: Fp1, Fp2, T7, T8."
+    assert result["failure_reason"] == "Re-record needed: Missing required channels: Fp1, Fp2, T7, T8."
     assert result["measures"] is None
     assert (result["montage_mode"], result["min_duration_sec"]) == ("standard_1020", 240.0)
 
@@ -293,11 +309,12 @@ def test_intermittent_pops_are_flagged_interpolated_and_warned(tmp_path):
 
     result = run_pipeline(write_edf(raw, tmp_path / "pops.edf"))
     assert result["status"] == "done", result["failure_reason"]
-    assert result["bad_channels"] == ["F4"]
+    assert result["bad_channels"] == 1
+    assert result["bad_channel_names"] == ["F4"]
     assert "Interpolated bad channels: F4." in result["processing_log"]
     assert result["warnings"] == [
         "Interpolated bad channels: F4 (affects frontal_alpha_asymmetry, theta_alpha_ratio, "
-        "frontal_relative_beta); interpret with caution."
+        "beta_power); interpret with caution."
     ]
 
 
@@ -340,8 +357,8 @@ def test_popped_frontal_electrode_is_still_caught(channels, name):
     "bad, impact",
     [
         (["P8", "T7"], "none of the 5 core measures directly"),
-        (["Fz"], "affects theta_alpha_ratio, frontal_relative_beta"),
-        (["Pz", "P8"], "affects posterior_relative_alpha, peak_alpha_frequency"),
+        (["Fz"], "affects theta_alpha_ratio, beta_power"),
+        (["Pz", "P8"], "affects alpha_power, peak_alpha_frequency"),
     ],
 )
 def test_interpolation_warning_names_affected_measures(bad, impact):

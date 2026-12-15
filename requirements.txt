@@ -5,6 +5,8 @@ scipy==1.18.1
 scikit-learn==1.10.0
 # limits BLAS to one thread for bit-identical output
 threadpoolctl==3.8.0
-# tests (edfio writes the synthetic .edf fixtures)
+# XML parser required by mne.io.read_raw_nedf
+defusedxml==0.7.1
+# tests (edfio writes the synthetic .edf/.bdf fixtures)
 pytest==9.2.0
 edfio==0.4.18

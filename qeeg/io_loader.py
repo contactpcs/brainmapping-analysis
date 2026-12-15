@@ -1,4 +1,4 @@
-"""Step 1: load EDF/BDF, sanitise channel names, check duration and bad channels."""
+"""Step 1: load EDF/BDF/NEDF, sanitise channel names, check duration and bad channels."""
 
 import re
 from pathlib import Path
@@ -10,13 +10,17 @@ from . import config
 from .preprocess import eog_pair
 from .quality import QualityError
 
-_PREFIX = re.compile(r"^EEG[ \-]+", re.IGNORECASE)
-_SUFFIX = re.compile(r"-(REF|LE|AVG|M1|M2)$", re.IGNORECASE)
+_PREFIX = re.compile(r"^EEG[ \-_]+", re.IGNORECASE)
+_SUFFIX = re.compile(r"-(REF|LE|AVG|M1|M2|A1A2|A1|A2)$", re.IGNORECASE)
 _CANONICAL = {
     name.upper(): name for channels in config.MONTAGE_CHANNELS.values() for name in channels
 }
 _CANONICAL.update({old: new for old, new in config.LEGACY_LABELS.items()})
-_READERS = {".edf": mne.io.read_raw_edf, ".bdf": mne.io.read_raw_bdf}
+_READERS = {
+    ".edf": mne.io.read_raw_edf,
+    ".bdf": mne.io.read_raw_bdf,
+    ".nedf": mne.io.read_raw_nedf,
+}
 
 
 def sanitize_name(name):
@@ -25,7 +29,7 @@ def sanitize_name(name):
     return _CANONICAL.get(stripped.upper())
 
 
-def validate_settings(montage_mode, min_duration_sec):
+def validate_settings(montage_mode, min_duration_sec, condition="EC", visit="baseline"):
     if montage_mode not in config.MONTAGE_CHANNELS:
         raise ValueError(
             f"montage_mode must be one of {sorted(config.MONTAGE_CHANNELS)}, got {montage_mode!r}."
@@ -33,6 +37,14 @@ def validate_settings(montage_mode, min_duration_sec):
     if not min_duration_sec >= config.MIN_DURATION_FLOOR_SEC:  # also rejects NaN
         raise ValueError(
             f"min_duration_sec must be at least {config.MIN_DURATION_FLOOR_SEC}, got {min_duration_sec}."
+        )
+    if condition not in config.VALID_CONDITIONS:
+        raise ValueError(
+            f"condition must be one of {config.VALID_CONDITIONS}, got {condition!r}."
+        )
+    if visit not in config.VALID_VISITS:
+        raise ValueError(
+            f"visit must be one of {config.VALID_VISITS}, got {visit!r}."
         )
 
 
@@ -99,10 +111,21 @@ def load_and_validate(
     path = Path(path)
     reader = _READERS.get(path.suffix.lower())
     if reader is None:
-        raise QualityError("Unsupported file type: only .edf and .bdf are accepted.")
+        raise QualityError("Unsupported file type: only .edf, .bdf, and .nedf are accepted.")
     try:
         raw = reader(path, preload=True)
-    except (ValueError, RuntimeError, IndexError, KeyError, NotImplementedError) as exc:
+    except (
+        ValueError,
+        RuntimeError,
+        IndexError,
+        KeyError,
+        NotImplementedError,
+        ArithmeticError,
+        AssertionError,
+        UnicodeDecodeError,
+        SyntaxError,
+        OSError,
+    ) as exc:
         raise QualityError(f"Could not read the file ({type(exc).__name__}).") from exc
 
     n_loaded, sfreq = len(raw.ch_names), float(raw.info["sfreq"])

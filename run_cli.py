@@ -1,4 +1,7 @@
-"""Command-line entry point. Exit code: 0 done, 2 failed quality, 1 usage/file error."""
+"""Command-line entry point. Exit code: 0 done, 2 failed quality, 1 usage/file error.
+
+For research and wellness use. Not a diagnosis. The treating doctor decides.
+"""
 
 import argparse
 import json
@@ -7,11 +10,13 @@ from pathlib import Path
 
 from qeeg import config, run_pipeline
 
-DISCLAIMER = "For research and wellness use. Not a diagnosis. The treating doctor decides."
+DISCLAIMER = config.DISCLAIMER
 
 
 def print_summary(result):
     print(f"Status:      {result['status']}  (pipeline {result['pipeline_version']})")
+    if result.get("recording_id"):
+        print(f"Recording:   {result['recording_id']}")
     if (result["montage_mode"], result["min_duration_sec"]) != (
         config.DEFAULT_MONTAGE_MODE,
         config.DEFAULT_MIN_DURATION_SEC,
@@ -21,10 +26,11 @@ def print_summary(result):
             f"minimum {result['min_duration_sec']:.0f} s"
         )
     if result["failure_reason"]:
-        print(f"Re-record needed: {result['failure_reason']}")
+        print(result["failure_reason"])
     if result["quality_pct"] is not None:
         print(f"Quality:     {result['quality_pct']}% of epochs, {result['clean_seconds']:.0f} s clean")
-    print(f"Bad channels: {', '.join(result['bad_channels']) or 'none'}")
+    bad_names = ", ".join(result["bad_channel_names"]) or "none"
+    print(f"Bad channels: {result['bad_channels']} ({bad_names})")
     for warning in result["warnings"]:
         print(f"WARNING: {warning}")
     if result["measures"]:
@@ -32,16 +38,22 @@ def print_summary(result):
         bands = result["bands"] or {}
         for name, value in result["measures"].items():
             print(f"  {name:<26} {value:>9.4f}  {bands.get(name, '')}")
-    print(DISCLAIMER)
+    print(result["disclaimer"])
 
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description="ANAVA qEEG analysis prototype")
-    parser.add_argument("--input", required=True, help="path to an .edf or .bdf file")
-    parser.add_argument("--condition", required=True, choices=["EC", "EO"])
-    parser.add_argument("--visit", required=True, choices=["baseline", "followup"])
+    parser.add_argument("--input", required=True, help="path to an .edf, .bdf, or .nedf file")
+    parser.add_argument("--recording-id", default=None, help="optional recording UUID/identifier")
+    parser.add_argument("--condition", default="EC", choices=list(config.VALID_CONDITIONS))
+    parser.add_argument("--visit", default="baseline", choices=list(config.VALID_VISITS))
     parser.add_argument("--output", required=True, help="where to write the result JSON")
-    parser.add_argument("--reference", help="optional healthy-adult reference statistics (JSON)")
+    parser.add_argument(
+        "--reference-json",
+        "--reference",
+        dest="reference_json",
+        help="optional healthy-adult reference statistics (JSON)",
+    )
     parser.add_argument(
         "--montage-mode",
         choices=list(config.MONTAGE_CHANNELS),
@@ -58,15 +70,16 @@ def main(argv=None):
 
     try:
         reference = None
-        if args.reference:
-            reference = json.loads(Path(args.reference).read_text(encoding="utf-8"))
+        if args.reference_json:
+            reference = json.loads(Path(args.reference_json).read_text(encoding="utf-8"))
         result = run_pipeline(
             args.input,
-            args.condition,
-            args.visit,
-            reference,
+            condition=args.condition,
+            visit=args.visit,
+            reference_data=reference,
             montage_mode=args.montage_mode,
             min_duration_sec=args.min_duration,
+            recording_id=args.recording_id,
         )
         Path(args.output).write_text(
             json.dumps(result, indent=2, allow_nan=False) + "\n", encoding="utf-8", newline="\n"
