@@ -177,10 +177,23 @@ def score(measures, psd, freqs, ch_names, reference_data=None):
             "map_values": map_values,
         }
 
-    z = {name: _z_score(measures[name], measure_norms[name], name) for name in config.MEASURES}
+    z = {
+        name: (
+            _z_score(measures[name], measure_norms[name], name)
+            if measures.get(name) is not None
+            else None
+        )
+        for name in config.MEASURES
+    }
     return {
         "reference_status": ref_status,
-        "z_scores": {name: round(value, config.DECIMALS) for name, value in z.items()},
-        "bands": {name: classify(value) for name, value in z.items()},
+        "z_scores": {
+            name: (round(value, config.DECIMALS) if value is not None else None)
+            for name, value in z.items()
+        },
+        "bands": {
+            name: (classify(value) if value is not None else None)
+            for name, value in z.items()
+        },
         "map_values": map_values,
     }

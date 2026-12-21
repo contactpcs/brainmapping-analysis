@@ -11,6 +11,10 @@ REQUIRED_CHANNELS_1020 = (
     "Fp1", "Fp2", "F7", "F3", "Fz", "F4", "F8", "T7", "C3", "Cz",
     "C4", "T8", "P7", "P3", "Pz", "P4", "P8", "O1", "O2",
 )
+CANONICAL_19_CHANNELS = (
+    "Fp1", "Fp2", "F3", "F4", "C3", "C4", "P3", "P4", "O1", "O2",
+    "F7", "F8", "T7", "T8", "P7", "P8", "Fz", "Cz", "Pz",
+)
 # Neuroelectrics Enobio 20 10-10 montage, for research recordings only.
 REQUIRED_CHANNELS_RESEARCH_1010 = (
     "AF3", "AF4", "F7", "F3", "Fz", "F4", "F8", "FC5", "C3", "Cz",
@@ -22,6 +26,8 @@ MONTAGE_CHANNELS = {
 }
 DEFAULT_MONTAGE_MODE = "standard_1020"
 LEGACY_LABELS = {"T3": "T7", "T4": "T8", "T5": "P7", "T6": "P8"}
+ALLOW_PARTIAL_MONTAGE = True
+PARTIAL_CAR_MIN_CHANNELS = 16
 
 # Step 1: load and check
 DEFAULT_MIN_DURATION_SEC = 240.0

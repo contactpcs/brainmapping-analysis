@@ -15,6 +15,7 @@ def analyze_eeg_file(
     min_duration_sec=config.DEFAULT_MIN_DURATION_SEC,
     reference_data=None,
     montage_mode=config.DEFAULT_MONTAGE_MODE,
+    allow_partial_montage=None,
 ) -> dict:
     """Analyse one EDF/BDF/NEDF file and return an eeg_result dictionary."""
     return _analyze_eeg_file(
@@ -25,4 +26,5 @@ def analyze_eeg_file(
         min_duration_sec=min_duration_sec,
         reference_data=reference_data,
         montage_mode=montage_mode,
+        allow_partial_montage=allow_partial_montage,
     )

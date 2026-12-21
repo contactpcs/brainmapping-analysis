@@ -1,0 +1,1875 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ANAVA qEEG Prototype Viewer</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-muted: #f1f5f9;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --accent: #0f766e;
+      --accent-hover: #0d625b;
+      --accent-soft: #ccfbf1;
+      --accent-text: #115e59;
+      --blue: #0284c7;
+      --warn-bg: #fffbeb;
+      --warn-border: #fde68a;
+      --warn-text: #92400e;
+      --err-bg: #fef2f2;
+      --err-border: #fecaca;
+      --err-text: #991b1b;
+      --ok-bg: #ecfdf5;
+      --ok-border: #a7f3d0;
+      --ok-text: #065f46;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      --radius: 12px;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: var(--sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 20px 24px 36px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .logo-mark {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #0f766e, #0284c7);
+      display: grid;
+      place-items: center;
+      color: #fff;
+      font-weight: 700;
+      font-size: 15px;
+      letter-spacing: 0.04em;
+    }
+    h1 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+    }
+    .subtitle {
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin: 2px 0 0;
+    }
+    .header-badges {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-secondary);
+    }
+    .pill-mono { font-family: var(--mono); }
+    .pill-ref {
+      background: #eff6ff;
+      border-color: #bfdbfe;
+      color: #1e40af;
+    }
+    .pill-ref.active {
+      background: var(--ok-bg);
+      border-color: var(--ok-border);
+      color: var(--ok-text);
+    }
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    /* Upload & Controls Bar */
+    .controls-card {
+      padding: 16px 18px;
+      margin-bottom: 18px;
+    }
+    .controls-grid {
+      display: grid;
+      grid-template-columns: 1.5fr auto;
+      gap: 16px;
+      align-items: stretch;
+    }
+    @media (max-width: 900px) {
+      .controls-grid { grid-template-columns: 1fr; }
+    }
+
+    .dropzone {
+      border: 1.5px dashed var(--border-strong);
+      border-radius: 10px;
+      background: var(--bg);
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      cursor: pointer;
+      transition: border-color 0.15s, background-color 0.15s;
+    }
+    .dropzone:hover, .dropzone.drag-over {
+      border-color: var(--accent);
+      background: #f0fdfa;
+    }
+    .dropzone-info {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+    .dropzone-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      display: grid;
+      place-items: center;
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+    .dropzone-title {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .dropzone-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .controls-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .field label {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+    }
+    .field input, .field select {
+      height: 36px;
+      padding: 0 10px;
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      background: var(--surface);
+      color: var(--text);
+      font-size: 13px;
+      font-family: var(--mono);
+    }
+    .field input[type="number"] { width: 92px; }
+
+    .btn {
+      height: 36px;
+      padding: 0 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: background 0.15s, border-color 0.15s, opacity 0.15s;
+      white-space: nowrap;
+    }
+    .btn:hover:not(:disabled) { background: var(--surface-muted); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+    .btn-sm {
+      height: 30px;
+      padding: 0 10px;
+      font-size: 12px;
+      border-radius: 6px;
+    }
+
+    .spinner {
+      width: 14px;
+      height: 14px;
+      border: 2px solid rgba(255,255,255,0.35);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin 0.75s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Banners */
+    .banner {
+      padding: 12px 16px;
+      border-radius: 10px;
+      border: 1px solid;
+      margin-bottom: 16px;
+      font-size: 13.5px;
+      display: none;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .banner.show { display: flex; }
+    .banner-error {
+      background: var(--err-bg);
+      border-color: var(--err-border);
+      color: var(--err-text);
+    }
+    .banner-warn {
+      background: var(--warn-bg);
+      border-color: var(--warn-border);
+      color: var(--warn-text);
+    }
+
+    /* Empty state */
+    .empty-state {
+      padding: 48px 24px;
+      text-align: center;
+      color: var(--text-secondary);
+      margin-bottom: 18px;
+    }
+    .empty-state h2 {
+      margin: 0 0 6px;
+      font-size: 17px;
+      color: var(--text);
+    }
+    .empty-state p {
+      margin: 0;
+      font-size: 13.5px;
+      color: var(--text-muted);
+    }
+
+    /* Workspace Layout */
+    .workspace { display: none; }
+    .workspace.show { display: block; }
+
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1.08fr 1fr;
+      gap: 18px;
+      margin-bottom: 18px;
+      align-items: start;
+    }
+    @media (max-width: 980px) {
+      .main-grid { grid-template-columns: 1fr; }
+    }
+
+    .panel-header {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .panel-title {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 700;
+    }
+    .panel-subtitle {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin: 2px 0 0;
+    }
+
+    /* Topomap */
+    .topo-controls {
+      padding: 12px 18px 0;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .tab-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .tab-pill {
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text-secondary);
+      cursor: pointer;
+    }
+    .tab-pill.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .tab-pill:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    .topo-toggles {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+    .topo-toggles label {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .topo-body {
+      padding: 14px 18px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+    .topo-stage {
+      position: relative;
+      width: 380px;
+      height: 380px;
+      max-width: 100%;
+      user-select: none;
+    }
+    .topo-stage canvas,
+    .topo-stage svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+    .topo-tooltip {
+      position: fixed;
+      pointer-events: none;
+      z-index: 100;
+      background: rgba(15, 23, 42, 0.94);
+      color: #f8fafc;
+      padding: 7px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.22);
+      display: none;
+      min-width: 145px;
+    }
+    .topo-tooltip .tt-ch {
+      font-weight: 700;
+      font-family: var(--mono);
+    }
+    .topo-tooltip .tt-reg {
+      color: #cbd5e1;
+      font-size: 11px;
+      margin-bottom: 3px;
+    }
+    .topo-tooltip .tt-val {
+      font-family: var(--mono);
+      font-weight: 600;
+      color: #5eead4;
+    }
+
+    .colorbar-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+    .colorbar-inner {
+      display: flex;
+      align-items: stretch;
+      gap: 8px;
+    }
+    .colorbar-canvas {
+      width: 20px;
+      height: 240px;
+      border-radius: 6px;
+      border: 1px solid var(--border-strong);
+    }
+    .colorbar-ticks {
+      height: 240px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      font-family: var(--mono);
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
+    }
+    .colorbar-unit {
+      font-size: 11px;
+      color: var(--text-muted);
+      text-align: center;
+      max-width: 110px;
+    }
+
+    .topo-empty {
+      padding: 48px 20px;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 13px;
+    }
+
+    /* Biomarkers Grid */
+    .biomarkers-body {
+      padding: 14px 16px 16px;
+      display: grid;
+      gap: 12px;
+    }
+    .bio-card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 13px 15px;
+      background: #fcfdff;
+    }
+    .bio-top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .bio-name {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .bio-key {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-left: 6px;
+      font-weight: 500;
+    }
+    .bio-value-wrap {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .bio-value {
+      font-family: var(--mono);
+      font-size: 20px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--text);
+    }
+    .bio-unit {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-family: var(--mono);
+    }
+    .bio-desc {
+      margin: 4px 0 0;
+      font-size: 12.5px;
+      color: var(--text-secondary);
+    }
+    .bio-norm {
+      margin-top: 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11.5px;
+      font-family: var(--mono);
+      color: var(--text-secondary);
+    }
+    .band-tag {
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-family: var(--sans);
+      font-weight: 600;
+      font-size: 11px;
+      border: 1px solid;
+    }
+    .band-typical { background: var(--ok-bg); border-color: var(--ok-border); color: var(--ok-text); }
+    .band-mild { background: var(--warn-bg); border-color: var(--warn-border); color: var(--warn-text); }
+    .band-clear { background: var(--err-bg); border-color: var(--err-border); color: var(--err-text); }
+
+    /* Asymmetry L<-0->R bar */
+    .asym-wrap {
+      margin-top: 10px;
+    }
+    .asym-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--text-muted);
+      font-family: var(--mono);
+      margin-bottom: 4px;
+    }
+    .asym-track {
+      position: relative;
+      height: 10px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #dbeafe 0%, #f1f5f9 50%, #ccfbf1 100%);
+      border: 1px solid var(--border-strong);
+    }
+    .asym-zero {
+      position: absolute;
+      left: 50%;
+      top: -2px;
+      bottom: -2px;
+      width: 2px;
+      background: var(--text-secondary);
+      transform: translateX(-50%);
+    }
+    .asym-marker {
+      position: absolute;
+      top: 50%;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--accent);
+      border: 2px solid #fff;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.35);
+      transform: translate(-50%, -50%);
+    }
+
+    /* Quality & Metadata Strip */
+    .meta-strip {
+      padding: 14px 18px;
+      margin-bottom: 18px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px 18px;
+    }
+    .meta-item {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+    .meta-label {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+    }
+    .meta-val {
+      font-family: var(--mono);
+      font-size: 13.5px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      color: var(--text);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .status-done { color: var(--ok-text); }
+    .status-failed { color: var(--err-text); }
+
+    /* Drawer */
+    .drawer {
+      margin-bottom: 20px;
+      overflow: hidden;
+    }
+    .drawer summary {
+      list-style: none;
+      padding: 13px 18px;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      user-select: none;
+    }
+    .drawer summary::-webkit-details-marker { display: none; }
+    .drawer[open] summary {
+      border-bottom: 1px solid var(--border);
+    }
+    .drawer-content {
+      padding: 16px 18px;
+      display: grid;
+      grid-template-columns: 1fr 1.3fr;
+      gap: 16px;
+    }
+    @media (max-width: 860px) {
+      .drawer-content { grid-template-columns: 1fr; }
+    }
+    .drawer-subhead {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+    }
+    .log-list {
+      margin: 0;
+      padding-left: 18px;
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--text-secondary);
+      display: grid;
+      gap: 6px;
+    }
+    pre.json-view {
+      margin: 0;
+      padding: 12px;
+      border-radius: 8px;
+      background: #0f172a;
+      color: #e2e8f0;
+      font-family: var(--mono);
+      font-size: 12px;
+      line-height: 1.45;
+      max-height: 360px;
+      overflow: auto;
+    }
+
+    /* Footer */
+    .footer-disclaimer {
+      border-top: 1px solid var(--border);
+      padding-top: 14px;
+      text-align: center;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Header -->
+    <header class="header">
+      <div class="brand">
+        <div class="logo-mark">AQ</div>
+        <div>
+          <h1>ANAVA qEEG Prototype Viewer</h1>
+          <p class="subtitle">Deterministic 19-channel 10-20 signal processing and 2D scalp topography</p>
+        </div>
+      </div>
+      <div class="header-badges">
+        <span class="pill pill-mono" id="versionPill">pipeline …</span>
+        <span class="pill" id="montageWarningPill" style="display:none; background:var(--warn-bg); border-color:var(--warn-border); color:var(--warn-text);"></span>
+        <span class="pill pill-ref" id="referencePill"><span class="dot"></span><span id="referenceText">Awaiting scan</span></span>
+      </div>
+    </header>
+
+    <!-- Controls Bar -->
+    <section class="card controls-card">
+      <div class="controls-grid">
+        <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="Upload EDF recording">
+          <div class="dropzone-info">
+            <div class="dropzone-icon">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                <polyline points="17 8 12 3 7 8"/>
+                <line x1="12" y1="3" x2="12" y2="15"/>
+              </svg>
+            </div>
+            <div style="min-width:0">
+              <div class="dropzone-title" id="selectedFileLabel">Drop an .edf recording here or choose a file</div>
+              <div class="dropzone-sub" id="selectedFileSub">Supports .edf, .bdf, and .nedf (deleted from temp storage immediately after run)</div>
+            </div>
+          </div>
+          <button type="button" class="btn btn-sm" id="browseEdfBtn">Browse File</button>
+          <input type="file" id="edfFileInput" accept=".edf,.bdf,.nedf" hidden />
+        </div>
+
+        <div class="controls-actions">
+          <div class="field">
+            <label for="minDurationInput">Min duration (s)</label>
+            <input type="number" id="minDurationInput" value="120" min="60" step="10" />
+          </div>
+          <div class="field">
+            <label for="conditionSelect">Condition</label>
+            <select id="conditionSelect">
+              <option value="EC" selected>EC</option>
+              <option value="EO">EO</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="visitSelect">Visit</label>
+            <select id="visitSelect">
+              <option value="baseline" selected>baseline</option>
+              <option value="followup">followup</option>
+            </select>
+          </div>
+          <button type="button" class="btn btn-primary" id="analyzeBtn" disabled>
+            <span id="analyzeBtnText">Analyze Scan</span>
+          </button>
+          <button type="button" class="btn" id="loadJsonBtn">Load existing result.json</button>
+          <input type="file" id="jsonFileInput" accept=".json,application/json" hidden />
+        </div>
+      </div>
+    </section>
+
+    <!-- Error / Warning Banners -->
+    <div class="banner banner-error" id="errorBanner" role="alert">
+      <div id="errorBannerText"></div>
+      <button type="button" class="btn btn-sm" id="dismissErrorBtn">Dismiss</button>
+    </div>
+    <div class="banner banner-warn" id="warningBanner">
+      <div id="warningBannerText"></div>
+    </div>
+
+    <!-- Empty State -->
+    <section class="card empty-state" id="emptyState">
+      <h2>Upload an EEG file or load a result.json to inspect</h2>
+      <p>Runs the Python MNE-Python pipeline live in memory and renders the 19-channel scalp map and 5 resting-state biomarkers.</p>
+    </section>
+
+    <!-- Results Workspace -->
+    <main class="workspace" id="workspace">
+      <div class="main-grid">
+        <!-- Hero Panel: 2D Topographic Scalp Heatmap -->
+        <section class="card">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">2D Topographic Scalp Heatmap</h2>
+              <p class="panel-subtitle" id="topoSubtitle">Thin-plate spline interpolation across 19 standard 10-20 channels</p>
+            </div>
+            <button type="button" class="btn btn-sm" id="downloadPngBtn">Download PNG</button>
+          </div>
+
+          <div class="topo-controls" id="topoControls">
+            <div class="tab-group" id="metricTabs"></div>
+            <div class="topo-toggles">
+              <label><input type="checkbox" id="toggleContours" checked /> Contours</label>
+              <label><input type="checkbox" id="toggleLabels" checked /> Labels</label>
+            </div>
+          </div>
+
+          <div class="topo-body" id="topoBody">
+            <div class="topo-stage" id="topoStage">
+              <canvas id="topoCanvas" width="380" height="380"></canvas>
+              <svg id="topoOverlay" viewBox="0 0 380 380" aria-label="10-20 electrode map"></svg>
+            </div>
+            <div class="colorbar-wrap" id="colorbarWrap">
+              <div class="colorbar-inner">
+                <canvas class="colorbar-canvas" id="colorbarCanvas" width="20" height="240"></canvas>
+                <div class="colorbar-ticks">
+                  <span id="cbMax">1.00</span>
+                  <span id="cbMid">0.50</span>
+                  <span id="cbMin">0.00</span>
+                </div>
+              </div>
+              <div class="colorbar-unit" id="cbUnit">relative power</div>
+            </div>
+          </div>
+          <div class="topo-empty" id="topoEmpty" style="display:none;">
+            No 19-channel map values are present on this result.
+          </div>
+        </section>
+
+        <!-- Clinical Biomarkers Grid -->
+        <section class="card">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">Resting-State Biomarkers</h2>
+              <p class="panel-subtitle">5 deterministic Welch PSD measures from cleaned 2 s epochs</p>
+            </div>
+          </div>
+          <div class="biomarkers-body" id="biomarkersGrid"></div>
+        </section>
+      </div>
+
+      <!-- Signal Quality & Metadata Strip -->
+      <section class="card meta-strip" id="metaStrip"></section>
+
+      <!-- Collapsible Raw JSON & Processing Log Drawer -->
+      <details class="card drawer" id="rawDrawer">
+        <summary>
+          <span>Raw JSON &amp; Processing Log</span>
+          <span style="font-size:12px; color:var(--text-muted); font-weight:500;">Click to expand</span>
+        </summary>
+        <div class="drawer-content">
+          <div>
+            <div class="drawer-subhead">
+              <span>Processing Log</span>
+            </div>
+            <ol class="log-list" id="processingLogList"></ol>
+          </div>
+          <div>
+            <div class="drawer-subhead">
+              <span>Raw Output JSON</span>
+              <button type="button" class="btn btn-sm" id="copyJsonBtn">Copy JSON</button>
+            </div>
+            <pre class="json-view" id="rawJsonPre"></pre>
+          </div>
+        </div>
+      </details>
+    </main>
+
+    <!-- Mandatory Footer Disclaimer -->
+    <footer class="footer-disclaimer" id="footerDisclaimer">
+      For research and wellness use. Not a diagnosis. The treating doctor decides.
+    </footer>
+  </div>
+
+  <div class="topo-tooltip" id="topoTooltip">
+    <div class="tt-ch" id="ttChannel"></div>
+    <div class="tt-reg" id="ttRegion"></div>
+    <div class="tt-val" id="ttValue"></div>
+  </div>
+
+  <script>
+    (() => {
+      // Standard 10-20 2D azimuthal equidistant projection coordinates (normalized to head radius = 1).
+      // Derived from spherical 10-20 angles (azimuth, elevation) so geometry matches EEGLAB / MNE 2D topomaps.
+      const ELECTRODE_COORDS = {
+        Fp1: { x: -0.309, y: -0.885, region: "Prefrontal (Left)" },
+        Fp2: { x:  0.309, y: -0.885, region: "Prefrontal (Right)" },
+        F7:  { x: -0.757, y: -0.550, region: "Inferior Frontal (Left)" },
+        F3:  { x: -0.440, y: -0.460, region: "Frontal (Left)" },
+        Fz:  { x:  0.000, y: -0.450, region: "Frontal Midline" },
+        F4:  { x:  0.440, y: -0.460, region: "Frontal (Right)" },
+        F8:  { x:  0.757, y: -0.550, region: "Inferior Frontal (Right)" },
+        T7:  { x: -0.935, y:  0.000, region: "Temporal (Left)" },
+        C3:  { x: -0.475, y:  0.000, region: "Central (Left)" },
+        Cz:  { x:  0.000, y:  0.000, region: "Central Midline" },
+        C4:  { x:  0.475, y:  0.000, region: "Central (Right)" },
+        T8:  { x:  0.935, y:  0.000, region: "Temporal (Right)" },
+        P7:  { x: -0.757, y:  0.550, region: "Temporal-Parietal (Left)" },
+        P3:  { x: -0.440, y:  0.460, region: "Parietal (Left)" },
+        Pz:  { x:  0.000, y:  0.450, region: "Parietal Midline" },
+        P4:  { x:  0.440, y:  0.460, region: "Parietal (Right)" },
+        P8:  { x:  0.757, y:  0.550, region: "Temporal-Parietal (Right)" },
+        O1:  { x: -0.309, y:  0.885, region: "Posterior / Occipital (Left)" },
+        O2:  { x:  0.309, y:  0.885, region: "Posterior / Occipital (Right)" },
+      };
+      const LEGACY_MAP = { T3: "T7", T4: "T8", T5: "P7", T6: "P8" };
+
+      const BIOMARKER_META = [
+        {
+          key: "frontal_alpha_asymmetry",
+          label: "Frontal Alpha Asymmetry",
+          unit: "ln ratio",
+          desc: "Log alpha power balance between right (F4) and left (F3) frontal sites; 0.000 is symmetric.",
+          asymmetry: true,
+        },
+        {
+          key: "theta_alpha_ratio",
+          label: "Theta / Alpha Ratio",
+          unit: "ratio",
+          desc: "Mean frontal theta (4–8 Hz) divided by mean frontal alpha (8–13 Hz) across Fz, F3, F4.",
+        },
+        {
+          key: "alpha_power",
+          aliases: ["posterior_relative_alpha"],
+          label: "Posterior Alpha Power",
+          unit: "rel. power",
+          desc: "Posterior eyes-closed resting alpha (8–13 Hz / 1–40 Hz) averaged over O1, O2, Pz.",
+        },
+        {
+          key: "beta_power",
+          aliases: ["frontal_relative_beta"],
+          label: "Frontal Beta Power",
+          unit: "rel. power",
+          desc: "Frontal beta power (13–30 Hz / 1–40 Hz) averaged across F3, F4, Fz.",
+        },
+        {
+          key: "peak_alpha_frequency",
+          label: "Peak Alpha Frequency",
+          unit: "Hz",
+          desc: "Frequency of maximum PSD power (7–13 Hz) averaged across posterior sites O1, O2, Pz.",
+        },
+      ];
+
+      const METRIC_LABELS = {
+        rel_alpha: { label: "Relative Alpha (8–13 Hz)", unit: "1–40 Hz ratio", signed: false, fixedRange: [0.0, 0.8], decimals: 2 },
+        relative_alpha: { label: "Relative Alpha (8–13 Hz)", unit: "1–40 Hz ratio", signed: false, fixedRange: [0.0, 0.8], decimals: 2 },
+        rel_theta: { label: "Relative Theta (4–8 Hz)", unit: "1–40 Hz ratio", signed: false, fixedRange: [0.0, 0.5], decimals: 2 },
+        relative_theta: { label: "Relative Theta (4–8 Hz)", unit: "1–40 Hz ratio", signed: false, fixedRange: [0.0, 0.5], decimals: 2 },
+        rel_delta: { label: "Relative Delta (1–4 Hz)", unit: "1–40 Hz ratio", signed: false },
+        rel_beta: { label: "Relative Beta (13–30 Hz)", unit: "1–40 Hz ratio", signed: false },
+        z_rel_alpha: { label: "Alpha Z-Score", unit: "SD vs reference", signed: true },
+        z_rel_theta: { label: "Theta Z-Score", unit: "SD vs reference", signed: true },
+      };
+
+      const state = {
+        selectedFile: null,
+        currentEnvelope: null, // { result, elapsed_ms, filename }
+        metricsMap: {},        // { metricKey: { ch: number } }
+        disabledMetrics: {},   // { metricKey: reason }
+        activeMetric: null,
+        tpsModel: null,
+        timerId: null,
+      };
+
+      const el = (id) => document.getElementById(id);
+
+      // Colormaps
+      // Smooth sequential turbo-inspired perceptual ramp (dark teal/blue -> cyan -> amber -> warm coral)
+      const SEQ_STOPS = [
+        [0.00, [30,  58, 138]],
+        [0.25, [14, 116, 144]],
+        [0.50, [34, 197,  94]],
+        [0.75, [245, 158, 11]],
+        [1.00, [220,  38, 38]],
+      ];
+      // Diverging blue -> crisp off-white -> red centered at 0
+      const DIV_STOPS = [
+        [0.00, [29,  78, 216]],
+        [0.25, [96, 165, 250]],
+        [0.50, [248, 250, 252]],
+        [0.75, [248, 113, 113]],
+        [1.00, [185,  28, 28]],
+      ];
+
+      function sampleColormap(t, signed) {
+        const clamped = Math.max(0, Math.min(1, t));
+        const stops = signed ? DIV_STOPS : SEQ_STOPS;
+        for (let i = 0; i < stops.length - 1; i++) {
+          const [t0, c0] = stops[i];
+          const [t1, c1] = stops[i + 1];
+          if (clamped >= t0 && clamped <= t1) {
+            const u = (clamped - t0) / (t1 - t0);
+            return [
+              Math.round(c0[0] + u * (c1[0] - c0[0])),
+              Math.round(c0[1] + u * (c1[1] - c0[1])),
+              Math.round(c0[2] + u * (c1[2] - c0[2])),
+            ];
+          }
+        }
+        return stops[stops.length - 1][1];
+      }
+
+      // Thin-Plate Spline (TPS) interpolation: f(x, y) = a0 + a1*x + a2*y + sum_i w_i * phi(||p - p_i||)
+      // where phi(r) = r^2 * ln(r). Includes small ridge lambda for smooth extrapolation inside scalp disc.
+      function solveLinearSystem(A, b) {
+        const n = b.length;
+        const M = A.map((row, i) => [...row, b[i]]);
+        for (let col = 0; col < n; col++) {
+          let pivot = col;
+          for (let r = col + 1; r < n; r++) {
+            if (Math.abs(M[r][col]) > Math.abs(M[pivot][col])) pivot = r;
+          }
+          [M[col], M[pivot]] = [M[pivot], M[col]];
+          const diag = M[col][col];
+          if (Math.abs(diag) < 1e-12) continue;
+          for (let j = col; j <= n; j++) M[col][j] /= diag;
+          for (let r = 0; r < n; r++) {
+            if (r === col) continue;
+            const factor = M[r][col];
+            for (let j = col; j <= n; j++) M[r][j] -= factor * M[col][j];
+          }
+        }
+        return M.map((row) => row[n]);
+      }
+
+      function tpsKernel(r2) {
+        return r2 > 1e-12 ? 0.5 * r2 * Math.log(r2) : 0.0;
+      }
+
+      function fitTPS(points) {
+        const n = points.length;
+        const dim = n + 3;
+        const A = Array.from({ length: dim }, () => new Float64Array(dim));
+        const b = new Float64Array(dim);
+        const lambda = 1e-3;
+        for (let i = 0; i < n; i++) {
+          b[i] = points[i].val;
+          A[i][i] = lambda;
+          for (let j = i + 1; j < n; j++) {
+            const dx = points[i].x - points[j].x;
+            const dy = points[i].y - points[j].y;
+            const k = tpsKernel(dx * dx + dy * dy);
+            A[i][j] = k;
+            A[j][i] = k;
+          }
+          A[i][n] = 1;
+          A[i][n + 1] = points[i].x;
+          A[i][n + 2] = points[i].y;
+          A[n][i] = 1;
+          A[n + 1][i] = points[i].x;
+          A[n + 2][i] = points[i].y;
+        }
+        const coeffs = solveLinearSystem(A, b);
+        const weights = coeffs.slice(0, n);
+        const a0 = coeffs[n], a1 = coeffs[n + 1], a2 = coeffs[n + 2];
+        return {
+          points,
+          eval(x, y) {
+            let sum = a0 + a1 * x + a2 * y;
+            for (let i = 0; i < n; i++) {
+              const dx = x - points[i].x;
+              const dy = y - points[i].y;
+              sum += weights[i] * tpsKernel(dx * dx + dy * dy);
+            }
+            return sum;
+          },
+        };
+      }
+
+      function normalizeChannelName(name) {
+        const trimmed = String(name).trim();
+        if (ELECTRODE_COORDS[trimmed]) return trimmed;
+        const upper = trimmed.toUpperCase();
+        if (LEGACY_MAP[upper]) return LEGACY_MAP[upper];
+        for (const key of Object.keys(ELECTRODE_COORDS)) {
+          if (key.toUpperCase() === upper) return key;
+        }
+        return null;
+      }
+
+      function extractMapMetrics(mapValues) {
+        const metrics = {};
+        const disabled = {};
+        if (!mapValues || typeof mapValues !== "object") return { metrics, disabled };
+
+        const keys = Object.keys(mapValues);
+        if (keys.length === 0) return { metrics, disabled };
+
+        // Detect shape 1: { "Fp1": { "rel_alpha": 0.5, ... }, ... }
+        const firstVal = mapValues[keys[0]];
+        if (firstVal && typeof firstVal === "object" && !Array.isArray(firstVal)) {
+          const isChannelKeyed = keys.some((k) => normalizeChannelName(k) !== null);
+          if (isChannelKeyed) {
+            const subKeys = new Set();
+            for (const chKey of keys) {
+              const entry = mapValues[chKey];
+              if (entry && typeof entry === "object") {
+                Object.keys(entry).forEach((sk) => subKeys.add(sk));
+              }
+            }
+            for (const sk of subKeys) {
+              const chMap = {};
+              let validCount = 0;
+              for (const chKey of keys) {
+                const canon = normalizeChannelName(chKey);
+                if (!canon) continue;
+                const val = mapValues[chKey]?.[sk];
+                if (typeof val === "number" && Number.isFinite(val)) {
+                  chMap[canon] = val;
+                  validCount++;
+                }
+              }
+              if (validCount >= 3) {
+                metrics[sk] = chMap;
+              } else {
+                disabled[sk] = "Requires active reference norms (n >= 10)";
+              }
+            }
+            return { metrics, disabled };
+          }
+
+          // Shape 2: { "relative_alpha": { "Fp1": 0.5, ... }, ... }
+          for (const metricKey of keys) {
+            const chObj = mapValues[metricKey];
+            if (!chObj || typeof chObj !== "object") continue;
+            const chMap = {};
+            let validCount = 0;
+            for (const [chKey, val] of Object.entries(chObj)) {
+              const canon = normalizeChannelName(chKey);
+              if (canon && typeof val === "number" && Number.isFinite(val)) {
+                chMap[canon] = val;
+                validCount++;
+              }
+            }
+            if (validCount >= 3) metrics[metricKey] = chMap;
+          }
+          return { metrics, disabled };
+        }
+
+        // Shape 3: flat { "Fp1": 0.5, ... }
+        const flat = {};
+        let validCount = 0;
+        for (const [chKey, val] of Object.entries(mapValues)) {
+          const canon = normalizeChannelName(chKey);
+          if (canon && typeof val === "number" && Number.isFinite(val)) {
+            flat[canon] = val;
+            validCount++;
+          }
+        }
+        if (validCount >= 3) metrics.value = flat;
+        return { metrics, disabled };
+      }
+
+      function metricMeta(key, valuesObj) {
+        if (METRIC_LABELS[key]) return METRIC_LABELS[key];
+        const vals = Object.values(valuesObj || {});
+        const hasNeg = vals.some((v) => v < 0);
+        const pretty = key.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
+        return { label: pretty, unit: hasNeg ? "signed score" : "value", signed: hasNeg };
+      }
+
+      function renderColorbar(minV, maxV, signed, unit, decimals = 3) {
+        const canvas = el("colorbarCanvas");
+        const ctx = canvas.getContext("2d");
+        const img = ctx.createImageData(canvas.width, canvas.height);
+        for (let y = 0; y < canvas.height; y++) {
+          const t = 1 - y / (canvas.height - 1);
+          const [r, g, b] = sampleColormap(t, signed);
+          for (let x = 0; x < canvas.width; x++) {
+            const idx = (y * canvas.width + x) * 4;
+            img.data[idx] = r;
+            img.data[idx + 1] = g;
+            img.data[idx + 2] = b;
+            img.data[idx + 3] = 255;
+          }
+        }
+        ctx.putImageData(img, 0, 0);
+        const midV = (minV + maxV) / 2;
+        el("cbMax").textContent = maxV.toFixed(decimals);
+        el("cbMid").textContent = midV.toFixed(decimals);
+        el("cbMin").textContent = minV.toFixed(decimals);
+        el("cbUnit").textContent = unit;
+      }
+
+      function drawTopomap() {
+        const metricKey = state.activeMetric;
+        const chMap = state.metricsMap[metricKey];
+        const points = [];
+        if (chMap) {
+          for (const [ch, val] of Object.entries(chMap)) {
+            const c = ELECTRODE_COORDS[ch];
+            if (c) points.push({ ch, x: c.x, y: c.y, val, region: c.region });
+          }
+        }
+        if (!chMap || points.length < 3) {
+          el("topoBody").style.display = "none";
+          el("topoControls").style.display = "none";
+          el("topoEmpty").textContent =
+            state.currentEnvelope?.result?.failure_reason ||
+            "No 19-channel map values are present on this result.";
+          el("topoEmpty").style.display = "block";
+          el("topoSubtitle").textContent = "Topographic map unavailable";
+          return;
+        }
+        el("topoBody").style.display = "flex";
+        el("topoControls").style.display = "flex";
+        el("topoEmpty").style.display = "none";
+        el("topoSubtitle").textContent = points.length === 19
+          ? "Thin-plate spline interpolation across 19 standard 10-20 channels"
+          : `Partial montage (${points.length}/19 standard 10-20 channels) — missing sites omitted`;
+
+        const meta = metricMeta(metricKey, chMap);
+        const tps = fitTPS(points);
+        state.tpsModel = tps;
+
+        const canvas = el("topoCanvas");
+        const W = canvas.width;
+        const H = canvas.height;
+        const cx = W / 2;
+        const cy = H / 2 + 8;
+        const headR = 148;
+
+        // Evaluate TPS over the scalp disc to get true min/max across pixels + electrodes
+        const grid = new Float32Array(W * H);
+        const inside = new Uint8Array(W * H);
+        let rawMin = Infinity;
+        let rawMax = -Infinity;
+        for (let py = 0; py < H; py++) {
+          const ny = (py - cy) / headR;
+          for (let px = 0; px < W; px++) {
+            const nx = (px - cx) / headR;
+            const idx = py * W + px;
+            if (nx * nx + ny * ny <= 1.005) {
+              inside[idx] = 1;
+              const v = tps.eval(nx, ny);
+              grid[idx] = v;
+              if (v < rawMin) rawMin = v;
+              if (v > rawMax) rawMax = v;
+            }
+          }
+        }
+        for (const p of points) {
+          if (p.val < rawMin) rawMin = p.val;
+          if (p.val > rawMax) rawMax = p.val;
+        }
+
+        let minV = rawMin;
+        let maxV = rawMax;
+        if (meta.fixedRange) {
+          [minV, maxV] = meta.fixedRange;
+          for (let idx = 0; idx < grid.length; idx++) {
+            if (inside[idx]) {
+              grid[idx] = Math.max(minV, Math.min(maxV, grid[idx]));
+            }
+          }
+        } else if (meta.signed) {
+          const absMax = Math.max(Math.abs(rawMin), Math.abs(rawMax), 0.1);
+          minV = -absMax;
+          maxV = absMax;
+        } else if (Math.abs(maxV - minV) < 1e-6) {
+          minV -= 0.05;
+          maxV += 0.05;
+        }
+
+        const ctx = canvas.getContext("2d");
+        ctx.clearRect(0, 0, W, H);
+        const img = ctx.createImageData(W, H);
+        const span = maxV - minV;
+        for (let py = 0; py < H; py++) {
+          for (let px = 0; px < W; px++) {
+            const idx = py * W + px;
+            const out = idx * 4;
+            if (!inside[idx]) {
+              img.data[out + 3] = 0;
+              continue;
+            }
+            // Anti-aliased edge feathering near head circumference
+            const dx = (px - cx) / headR;
+            const dy = (py - cy) / headR;
+            const dist = Math.sqrt(dx * dx + dy * dy);
+            const alpha = dist <= 0.99 ? 255 : Math.max(0, Math.round((1.005 - dist) / 0.015 * 255));
+            const t = (grid[idx] - minV) / span;
+            const [r, g, b] = sampleColormap(t, meta.signed);
+            img.data[out] = r;
+            img.data[out + 1] = g;
+            img.data[out + 2] = b;
+            img.data[out + 3] = alpha;
+          }
+        }
+        ctx.putImageData(img, 0, 0);
+
+        // Draw smooth contour lines (7 levels) using marching squares on a coarser step
+        const showContours = el("toggleContours").checked;
+        const showLabels = el("toggleLabels").checked;
+
+        renderColorbar(minV, maxV, meta.signed, meta.unit, meta.decimals ?? 3);
+
+        // Build SVG overlay (head outline, nose, ears, contour paths, electrode markers)
+        const svg = el("topoOverlay");
+        svg.innerHTML = "";
+        const ns = "http://www.w3.org/2000/svg";
+        const mk = (tag, attrs) => {
+          const node = document.createElementNS(ns, tag);
+          for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
+          return node;
+        };
+
+        // Clip path for contour lines inside head circle
+        const defs = mk("defs", {});
+        const clip = mk("clipPath", { id: "headClip" });
+        clip.appendChild(mk("circle", { cx, cy, r: headR - 1 }));
+        defs.appendChild(clip);
+        svg.appendChild(defs);
+
+        // Ears (behind head rim)
+        const earW = 14, earH = 44;
+        svg.appendChild(mk("path", {
+          d: `M ${cx - headR + 2} ${cy - earH / 2} C ${cx - headR - earW} ${cy - earH / 2}, ${cx - headR - earW} ${cy + earH / 2}, ${cx - headR + 2} ${cy + earH / 2}`,
+          fill: "#f8fafc", stroke: "#334155", "stroke-width": "2.2",
+        }));
+        svg.appendChild(mk("path", {
+          d: `M ${cx + headR - 2} ${cy - earH / 2} C ${cx + headR + earW} ${cy - earH / 2}, ${cx + headR + earW} ${cy + earH / 2}, ${cx + headR - 2} ${cy + earH / 2}`,
+          fill: "#f8fafc", stroke: "#334155", "stroke-width": "2.2",
+        }));
+
+        // Nose pointer
+        const noseW = 20, noseH = 22;
+        svg.appendChild(mk("path", {
+          d: `M ${cx - noseW} ${cy - headR + 3} L ${cx} ${cy - headR - noseH} L ${cx + noseW} ${cy - headR + 3}`,
+          fill: "#f8fafc", stroke: "#334155", "stroke-width": "2.2", "stroke-linejoin": "round",
+        }));
+
+        // Contour isolines
+        if (showContours) {
+          const contourGroup = mk("g", {
+            "clip-path": "url(#headClip)",
+            stroke: "rgba(15, 23, 42, 0.34)",
+            "stroke-width": "1.1",
+            fill: "none",
+          });
+          const step = 4;
+          const cols = Math.floor(W / step);
+          const rows = Math.floor(H / step);
+          const levels = 7;
+          let pathD = "";
+          for (let lv = 1; lv < levels; lv++) {
+            const iso = minV + (lv / levels) * span;
+            for (let gy = 0; gy < rows - 1; gy++) {
+              for (let gx = 0; gx < cols - 1; gx++) {
+                const x0 = gx * step, y0 = gy * step;
+                const x1 = (gx + 1) * step, y1 = (gy + 1) * step;
+                const v00 = grid[y0 * W + x0];
+                const v10 = grid[y0 * W + x1];
+                const v11 = grid[y1 * W + x1];
+                const v01 = grid[y1 * W + x0];
+                if (!inside[y0 * W + x0] && !inside[y1 * W + x1]) continue;
+
+                const pts = [];
+                const interp = (xa, ya, va, xb, yb, vb) => {
+                  if ((va < iso) !== (vb < iso)) {
+                    const f = (iso - va) / (vb - va || 1e-12);
+                    pts.push([xa + f * (xb - xa), ya + f * (yb - ya)]);
+                  }
+                };
+                interp(x0, y0, v00, x1, y0, v10);
+                interp(x1, y0, v10, x1, y1, v11);
+                interp(x1, y1, v11, x0, y1, v01);
+                interp(x0, y1, v01, x0, y0, v00);
+                if (pts.length >= 2) {
+                  pathD += `M${pts[0][0].toFixed(1)},${pts[0][1].toFixed(1)}L${pts[1][0].toFixed(1)},${pts[1][1].toFixed(1)}`;
+                  if (pts.length === 4) {
+                    pathD += `M${pts[2][0].toFixed(1)},${pts[2][1].toFixed(1)}L${pts[3][0].toFixed(1)},${pts[3][1].toFixed(1)}`;
+                  }
+                }
+              }
+            }
+          }
+          if (pathD) contourGroup.appendChild(mk("path", { d: pathD }));
+          svg.appendChild(contourGroup);
+        }
+
+        // Head circle outline
+        svg.appendChild(mk("circle", {
+          cx, cy, r: headR, fill: "none", stroke: "#1e293b", "stroke-width": "2.4",
+        }));
+
+        // Electrodes & interactive tooltips
+        const tooltip = el("topoTooltip");
+        const nodesGroup = mk("g", {});
+        for (const p of points) {
+          const ex = cx + p.x * headR;
+          const ey = cy + p.y * headR;
+          const g = mk("g", { style: "cursor: pointer;" });
+
+          g.appendChild(mk("circle", {
+            cx: ex, cy: ey, r: showLabels ? 4.2 : 5,
+            fill: "#ffffff", stroke: "#0f172a", "stroke-width": "1.6",
+          }));
+
+          if (showLabels) {
+            const label = mk("text", {
+              x: ex,
+              y: ey - 8,
+              "text-anchor": "middle",
+              "font-size": "11",
+              "font-weight": "700",
+              "font-family": "ui-monospace, Menlo, Consolas, monospace",
+              fill: "#0f172a",
+              stroke: "rgba(255,255,255,0.88)",
+              "stroke-width": "3",
+              "paint-order": "stroke",
+            });
+            label.textContent = p.ch;
+            g.appendChild(label);
+          }
+
+          // Invisible wider hover target
+          const hit = mk("circle", { cx: ex, cy: ey, r: 15, fill: "transparent" });
+          hit.addEventListener("mouseenter", (evt) => {
+            el("ttChannel").textContent = p.ch;
+            el("ttRegion").textContent = p.region;
+            el("ttValue").textContent = `${p.val.toFixed(4)} (${meta.unit})`;
+            tooltip.style.display = "block";
+            tooltip.style.left = `${evt.clientX + 14}px`;
+            tooltip.style.top = `${evt.clientY - 12}px`;
+          });
+          hit.addEventListener("mousemove", (evt) => {
+            tooltip.style.left = `${evt.clientX + 14}px`;
+            tooltip.style.top = `${evt.clientY - 12}px`;
+          });
+          hit.addEventListener("mouseleave", () => {
+            tooltip.style.display = "none";
+          });
+          g.appendChild(hit);
+          nodesGroup.appendChild(g);
+        }
+        svg.appendChild(nodesGroup);
+      }
+
+      function renderMetricTabs() {
+        const container = el("metricTabs");
+        container.innerHTML = "";
+        const available = Object.keys(state.metricsMap);
+        const disabled = Object.keys(state.disabledMetrics);
+
+        if (!state.activeMetric || !state.metricsMap[state.activeMetric]) {
+          state.activeMetric = available[0] || null;
+        }
+
+        for (const key of available) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "tab-pill" + (state.activeMetric === key ? " active" : "");
+          btn.textContent = metricMeta(key, state.metricsMap[key]).label;
+          btn.addEventListener("click", () => {
+            state.activeMetric = key;
+            renderMetricTabs();
+            drawTopomap();
+          });
+          container.appendChild(btn);
+        }
+
+        for (const key of disabled) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "tab-pill";
+          btn.disabled = true;
+          btn.title = state.disabledMetrics[key];
+          btn.textContent = metricMeta(key, {}).label;
+          container.appendChild(btn);
+        }
+      }
+
+      function bandClass(band) {
+        if (band === "typical") return "band-typical";
+        if (band && band.includes("mild")) return "band-mild";
+        return "band-clear";
+      }
+
+      function renderBiomarkers(result) {
+        const grid = el("biomarkersGrid");
+        grid.innerHTML = "";
+        const measures = result.measures;
+        if (!measures) {
+          grid.innerHTML = `<div class="topo-empty">No biomarker measures computed because the recording did not pass quality checks.</div>`;
+          return;
+        }
+
+        const zScores = result.z_scores || {};
+        const bands = result.bands || {};
+
+        for (const item of BIOMARKER_META) {
+          let resolvedKey = item.key in measures ? item.key : null;
+          if (!resolvedKey && item.aliases) {
+            resolvedKey = item.aliases.find((a) => a in measures) || null;
+          }
+          if (!resolvedKey) continue;
+
+          const val = measures[resolvedKey];
+          const hasVal = val !== null && val !== undefined && Number.isFinite(Number(val));
+          const formatted = !hasVal
+            ? "N/A"
+            : (resolvedKey === "peak_alpha_frequency"
+              ? Number(val).toFixed(1)
+              : Number(val).toFixed(4));
+          const displayUnit = hasVal ? item.unit : "missing electrodes";
+
+          const card = document.createElement("div");
+          card.className = "bio-card";
+
+          let normHtml = "";
+          if (hasVal && resolvedKey in zScores && zScores[resolvedKey] !== null) {
+            const zVal = Number(zScores[resolvedKey]).toFixed(2);
+            const bandLabel = bands[resolvedKey] || "";
+            normHtml = `
+              <div class="bio-norm">
+                <span>z = ${zVal}</span>
+                ${bandLabel ? `<span class="band-tag ${bandClass(bandLabel)}">${bandLabel}</span>` : ""}
+              </div>`;
+          }
+
+          let asymHtml = "";
+          if (item.asymmetry && hasVal) {
+            // Map asymmetry [-0.5, +0.5] to [4%, 96%] for visual balance marker
+            const clamped = Math.max(-0.5, Math.min(0.5, Number(val)));
+            const pct = 50 + (clamped / 0.5) * 46;
+            const dirLabel = Math.abs(val) < 0.005
+              ? "Symmetric (0.000)"
+              : (val > 0 ? "Right alpha > Left (F4 > F3)" : "Left alpha > Right (F3 > F4)");
+            asymHtml = `
+              <div class="asym-wrap">
+                <div class="asym-labels">
+                  <span>← Left (F3)</span>
+                  <span>0.000 · ${dirLabel}</span>
+                  <span>Right (F4) →</span>
+                </div>
+                <div class="asym-track">
+                  <div class="asym-zero"></div>
+                  <div class="asym-marker" style="left:${pct.toFixed(1)}%"></div>
+                </div>
+              </div>`;
+          }
+
+          card.innerHTML = `
+            <div class="bio-top">
+              <div>
+                <span class="bio-name">${item.label}</span>
+                <span class="bio-key">${resolvedKey}</span>
+              </div>
+              <div class="bio-value-wrap">
+                <span class="bio-value">${formatted}</span>
+                <span class="bio-unit">${displayUnit}</span>
+              </div>
+            </div>
+            <p class="bio-desc">${item.desc}</p>
+            ${asymHtml}
+            ${normHtml}
+          `;
+          grid.appendChild(card);
+        }
+      }
+
+      function renderMetadata(result, envelope) {
+        const strip = el("metaStrip");
+        const badCount = Array.isArray(result.bad_channels)
+          ? result.bad_channels.length
+          : (result.bad_channels ?? 0);
+        const badNamesList = Array.isArray(result.bad_channel_names)
+          ? result.bad_channel_names
+          : (Array.isArray(result.bad_channels) ? result.bad_channels : []);
+        const badDisplay = badNamesList.length ? `${badCount} (${badNamesList.join(", ")})` : `${badCount} (none)`;
+
+        const items = [
+          {
+            label: "Status",
+            value: result.status || "unknown",
+            cls: result.status === "done" ? "status-done" : "status-failed",
+          },
+          { label: "Montage", value: result.montage_mode || "standard_1020" },
+          {
+            label: "Clean Duration",
+            value: result.clean_seconds != null ? `${Number(result.clean_seconds).toFixed(1)} s` : "—",
+          },
+          {
+            label: "Epochs Kept",
+            value: result.quality_pct != null ? `${Number(result.quality_pct).toFixed(1)}%` : "—",
+          },
+          { label: "Bad Channels", value: badDisplay },
+          { label: "File", value: envelope.filename || result.recording_id || "local JSON" },
+          {
+            label: "Compute Time",
+            value: envelope.elapsed_ms != null ? `${Number(envelope.elapsed_ms).toFixed(0)} ms` : "loaded JSON",
+          },
+        ];
+
+        strip.innerHTML = items.map((it) => `
+          <div class="meta-item">
+            <span class="meta-label">${it.label}</span>
+            <span class="meta-val ${it.cls || ""}" title="${String(it.value).replace(/"/g, "&quot;")}">${it.value}</span>
+          </div>
+        `).join("");
+      }
+
+      function renderResult(envelope) {
+        state.currentEnvelope = envelope;
+        const result = envelope.result;
+
+        el("emptyState").style.display = "none";
+        el("workspace").classList.add("show");
+
+        // Header badges
+        if (result.pipeline_version) {
+          el("versionPill").textContent = `pipeline ${result.pipeline_version}`;
+        }
+        const montagePill = el("montageWarningPill");
+        if (result.montage_warning) {
+          montagePill.textContent = result.montage_warning;
+          montagePill.style.display = "inline-flex";
+        } else {
+          montagePill.style.display = "none";
+        }
+        const refStatus = result.reference_status || "Reference being built";
+        el("referenceText").textContent = refStatus;
+        el("referencePill").classList.toggle("active", refStatus.toLowerCase().includes("provisional"));
+
+        if (result.disclaimer) {
+          el("footerDisclaimer").textContent = result.disclaimer;
+        }
+
+        // Warnings banner
+        if (Array.isArray(result.warnings) && result.warnings.length > 0) {
+          el("warningBannerText").textContent = result.warnings.join(" ");
+          el("warningBanner").classList.add("show");
+        } else {
+          el("warningBanner").classList.remove("show");
+        }
+
+        // Topomap
+        const extracted = extractMapMetrics(result.map_values);
+        state.metricsMap = extracted.metrics;
+        state.disabledMetrics = extracted.disabled;
+        renderMetricTabs();
+        drawTopomap();
+
+        // Biomarkers & Metadata
+        renderBiomarkers(result);
+        renderMetadata(result, envelope);
+
+        // Processing log & raw JSON
+        const logList = el("processingLogList");
+        logList.innerHTML = "";
+        for (const step of result.processing_log || []) {
+          const li = document.createElement("li");
+          li.textContent = step;
+          logList.appendChild(li);
+        }
+        el("rawJsonPre").textContent = JSON.stringify(result, null, 2);
+      }
+
+      function showError(msg) {
+        el("errorBannerText").textContent = msg;
+        el("errorBanner").classList.add("show");
+      }
+      function clearError() {
+        el("errorBanner").classList.remove("show");
+      }
+
+      // Download PNG compositing canvas + SVG overlay + colorbar + title + disclaimer
+      function downloadPng() {
+        if (!state.currentEnvelope || !state.activeMetric) return;
+        const outCanvas = document.createElement("canvas");
+        const W = 760, H = 540;
+        outCanvas.width = W;
+        outCanvas.height = H;
+        const ctx = outCanvas.getContext("2d");
+
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, W, H);
+
+        // Title & metadata header
+        const res = state.currentEnvelope.result;
+        const metricInfo = metricMeta(state.activeMetric, state.metricsMap[state.activeMetric]);
+        ctx.fillStyle = "#0f172a";
+        ctx.font = "bold 20px -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif";
+        ctx.fillText(`ANAVA qEEG Topographic Map — ${metricInfo.label}`, 32, 40);
+
+        ctx.fillStyle = "#475569";
+        ctx.font = "13px ui-monospace, Menlo, Consolas, monospace";
+        const fileText = state.currentEnvelope.filename || "EEG recording";
+        ctx.fillText(
+          `${fileText} | ${res.condition || "EC"} | ${res.visit || "baseline"} | ${res.reference_status || ""}`,
+          32,
+          64
+        );
+
+        // Composite heatmap canvas + SVG overlay
+        const topoCanvas = el("topoCanvas");
+        const svgEl = el("topoOverlay");
+        const svgStr = new XMLSerializer().serializeToString(svgEl);
+        const svgBlob = new Blob([svgStr], { type: "image/svg+xml;charset=utf-8" });
+        const url = URL.createObjectURL(svgBlob);
+        const img = new Image();
+        img.onload = () => {
+          ctx.drawImage(topoCanvas, 85, 86, 380, 380);
+          ctx.drawImage(img, 85, 86, 380, 380);
+          URL.revokeObjectURL(url);
+
+          // Draw colorbar
+          const cbCanvas = el("colorbarCanvas");
+          ctx.drawImage(cbCanvas, 535, 145, 24, 240);
+          ctx.strokeStyle = "#cbd5e1";
+          ctx.strokeRect(535, 145, 24, 240);
+          ctx.fillStyle = "#334155";
+          ctx.font = "13px ui-monospace, Menlo, Consolas, monospace";
+          ctx.fillText(el("cbMax").textContent, 568, 155);
+          ctx.fillText(el("cbMid").textContent, 568, 269);
+          ctx.fillText(el("cbMin").textContent, 568, 385);
+          ctx.fillStyle = "#64748b";
+          ctx.font = "12px -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif";
+          ctx.fillText(el("cbUnit").textContent, 535, 412);
+
+          // Footer disclaimer
+          ctx.fillStyle = "#64748b";
+          ctx.font = "600 12px -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif";
+          ctx.fillText(el("footerDisclaimer").textContent, 32, 514);
+
+          const a = document.createElement("a");
+          a.download = `anava-qeeg-${state.activeMetric}.png`;
+          a.href = outCanvas.toDataURL("image/png");
+          a.click();
+        };
+        img.src = url;
+      }
+
+      // File selection & upload handling
+      function setSelectedFile(file) {
+        if (!file) return;
+        state.selectedFile = file;
+        el("selectedFileLabel").textContent = file.name;
+        const sizeMb = (file.size / (1024 * 1024)).toFixed(2);
+        el("selectedFileSub").textContent = `${sizeMb} MB ready to analyze`;
+        el("analyzeBtn").disabled = false;
+        clearError();
+      }
+
+      async function runAnalysis() {
+        if (!state.selectedFile) return;
+        clearError();
+
+        const btn = el("analyzeBtn");
+        const btnText = el("analyzeBtnText");
+        btn.disabled = true;
+        const start = performance.now();
+        btn.innerHTML = `<span class="spinner"></span><span id="analyzeBtnText">Analyzing 0.0 s</span>`;
+        state.timerId = setInterval(() => {
+          const span = el("analyzeBtnText");
+          if (span) span.textContent = `Analyzing ${((performance.now() - start) / 1000).toFixed(1)} s`;
+        }, 100);
+
+        try {
+          const form = new FormData();
+          form.append("file", state.selectedFile);
+          form.append("min_duration", el("minDurationInput").value || "120");
+          form.append("condition", el("conditionSelect").value || "EC");
+          form.append("visit", el("visitSelect").value || "baseline");
+
+          const resp = await fetch("/api/analyze", { method: "POST", body: form });
+          const payload = await resp.json().catch(() => ({}));
+          if (!resp.ok) {
+            if (payload.result) {
+              renderResult(payload);
+            }
+            throw new Error(payload.detail || `Server returned HTTP ${resp.status}`);
+          }
+          renderResult(payload);
+        } catch (err) {
+          showError(err.message || "Failed to analyze recording.");
+        } finally {
+          clearInterval(state.timerId);
+          btn.innerHTML = `<span id="analyzeBtnText">Analyze Scan</span>`;
+          btn.disabled = !state.selectedFile;
+        }
+      }
+
+      // Wire events
+      const dropzone = el("dropzone");
+      const edfInput = el("edfFileInput");
+      el("browseEdfBtn").addEventListener("click", (e) => {
+        e.stopPropagation();
+        edfInput.click();
+      });
+      dropzone.addEventListener("click", () => edfInput.click());
+      dropzone.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          edfInput.click();
+        }
+      });
+      edfInput.addEventListener("change", (e) => {
+        if (e.target.files?.[0]) setSelectedFile(e.target.files[0]);
+      });
+      dropzone.addEventListener("dragover", (e) => {
+        e.preventDefault();
+        dropzone.classList.add("drag-over");
+      });
+      dropzone.addEventListener("dragleave", () => dropzone.classList.remove("drag-over"));
+      dropzone.addEventListener("drop", (e) => {
+        e.preventDefault();
+        dropzone.classList.remove("drag-over");
+        if (e.dataTransfer?.files?.[0]) setSelectedFile(e.dataTransfer.files[0]);
+      });
+
+      el("analyzeBtn").addEventListener("click", runAnalysis);
+      el("dismissErrorBtn").addEventListener("click", clearError);
+      el("toggleContours").addEventListener("change", drawTopomap);
+      el("toggleLabels").addEventListener("change", drawTopomap);
+      el("downloadPngBtn").addEventListener("click", downloadPng);
+
+      el("loadJsonBtn").addEventListener("click", () => el("jsonFileInput").click());
+      el("jsonFileInput").addEventListener("change", (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        clearError();
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(String(reader.result));
+            const envelope = parsed && parsed.result
+              ? { ...parsed, filename: parsed.filename || file.name }
+              : { result: parsed, elapsed_ms: null, filename: file.name };
+            if (!envelope.result || typeof envelope.result !== "object" || !("status" in envelope.result)) {
+              throw new Error("Selected JSON does not look like an ANAVA eeg_result payload.");
+            }
+            if (envelope.result.status === "failed" && envelope.result.failure_reason) {
+              showError(envelope.result.failure_reason);
+            }
+            renderResult(envelope);
+          } catch (err) {
+            showError(err.message || "Could not parse JSON file.");
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = "";
+      });
+
+      el("copyJsonBtn").addEventListener("click", async () => {
+        if (!state.currentEnvelope) return;
+        try {
+          await navigator.clipboard.writeText(JSON.stringify(state.currentEnvelope.result, null, 2));
+          el("copyJsonBtn").textContent = "Copied";
+          setTimeout(() => { el("copyJsonBtn").textContent = "Copy JSON"; }, 1400);
+        } catch {
+          showError("Could not copy JSON to clipboard.");
+        }
+      });
+
+      // Hydrate health/version badge on load
+      fetch("/api/health")
+        .then((r) => r.json())
+        .then((data) => {
+          if (data.pipeline_version) {
+            el("versionPill").textContent = `pipeline ${data.pipeline_version}`;
+          }
+          if (data.disclaimer) {
+            el("footerDisclaimer").textContent = data.disclaimer;
+          }
+        })
+        .catch(() => {
+          el("versionPill").textContent = "offline viewer";
+        });
+    })();
+  </script>
+</body>
+</html>

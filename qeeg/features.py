@@ -34,22 +34,35 @@ def relative_power(psd, freqs, band_name):
 
 
 def compute_measures(psd, freqs, ch_names):
-    """The 5 measures at full precision."""
+    """The 5 measures at full precision (returns None for measures missing required channels)."""
     index = {name: i for i, name in enumerate(ch_names)}
-    frontal = [index[c] for c in config.FRONTAL]
-    posterior = [index[c] for c in config.POSTERIOR]
-    left, right = (index[c] for c in config.ASYMMETRY_PAIR)
-
     alpha = band_power(psd, freqs, config.BANDS["alpha"])
     theta = band_power(psd, freqs, config.BANDS["theta"])
-    paf_mask = (freqs >= config.PAF_BAND[0]) & (freqs <= config.PAF_BAND[1])
-    posterior_psd = psd[posterior][:, paf_mask].mean(axis=0)
 
-    values = (
-        np.log(alpha[right]) - np.log(alpha[left]),
-        theta[frontal].mean() / alpha[frontal].mean(),
-        relative_power(psd, freqs, "alpha")[posterior].mean(),
-        relative_power(psd, freqs, "beta")[frontal].mean(),
-        freqs[paf_mask][np.argmax(posterior_psd)],
-    )
-    return {name: float(value) for name, value in zip(config.MEASURES, values)}
+    results = {}
+
+    if all(c in index for c in config.ASYMMETRY_PAIR):
+        left, right = (index[c] for c in config.ASYMMETRY_PAIR)
+        results["frontal_alpha_asymmetry"] = float(np.log(alpha[right]) - np.log(alpha[left]))
+    else:
+        results["frontal_alpha_asymmetry"] = None
+
+    if all(c in index for c in config.FRONTAL):
+        frontal = [index[c] for c in config.FRONTAL]
+        results["theta_alpha_ratio"] = float(theta[frontal].mean() / alpha[frontal].mean())
+        results["beta_power"] = float(relative_power(psd, freqs, "beta")[frontal].mean())
+    else:
+        results["theta_alpha_ratio"] = None
+        results["beta_power"] = None
+
+    if all(c in index for c in config.POSTERIOR):
+        posterior = [index[c] for c in config.POSTERIOR]
+        paf_mask = (freqs >= config.PAF_BAND[0]) & (freqs <= config.PAF_BAND[1])
+        posterior_psd = psd[posterior][:, paf_mask].mean(axis=0)
+        results["alpha_power"] = float(relative_power(psd, freqs, "alpha")[posterior].mean())
+        results["peak_alpha_frequency"] = float(freqs[paf_mask][np.argmax(posterior_psd)])
+    else:
+        results["alpha_power"] = None
+        results["peak_alpha_frequency"] = None
+
+    return {name: results[name] for name in config.MEASURES}

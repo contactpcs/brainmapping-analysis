@@ -37,7 +37,9 @@ def print_summary(result):
         print(f"Reference:   {result['reference_status']}")
         bands = result["bands"] or {}
         for name, value in result["measures"].items():
-            print(f"  {name:<26} {value:>9.4f}  {bands.get(name, '')}")
+            formatted = f"{value:>9.4f}" if value is not None else f"{'N/A':>9}"
+            band_label = bands.get(name) or ""
+            print(f"  {name:<26} {formatted}  {band_label}")
     print(result["disclaimer"])
 
 

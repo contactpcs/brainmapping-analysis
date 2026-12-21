@@ -13,7 +13,7 @@ import pytest
 from conftest import SFREQ, make_raw, write_bdf, write_edf, write_nedf
 
 from qeeg import config, run_pipeline
-from qeeg.io_loader import load_and_validate
+from qeeg.io_loader import clean_raw_edf, load_and_validate
 from worker import analyze_eeg_file
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
@@ -86,7 +86,11 @@ def test_extra_channels_dropped_before_car(tmp_path):
 
 def test_missing_channel_fails_cleanly_with_schema(tmp_path):
     raw = make_raw(duration=250.0).drop_channels(["O2"])
-    result = analyze_eeg_file(write_edf(raw, tmp_path / "missing_o2.edf"), recording_id="rec-miss")
+    result = analyze_eeg_file(
+        write_edf(raw, tmp_path / "missing_o2.edf"),
+        recording_id="rec-miss",
+        allow_partial_montage=False,
+    )
     assert REQUIRED_RESULT_KEYS <= set(result)
     assert result["status"] == "failed"
     assert "Re-record needed" in result["failure_reason"]
@@ -237,3 +241,95 @@ def test_prd_section_11_wording_and_disclaimer_compliance(edf_path, tmp_path):
         serialized = json.dumps(payload)
         assert config.DISCLAIMER in serialized
         assert not banned.search(serialized)
+
+
+def test_clean_raw_edf_300hz_non_scalp_affixes_and_collision(tmp_path):
+    # Build a 300 Hz recording with noisy non-scalp channels mistakenly typed as eeg,
+    # -Pz / -LE / -REF / -A1 / -A2 affixes, and a T3+T7 collision.
+    sfreq = 300.0
+    base = make_raw(duration=130.0, sfreq=sfreq, aux=False)
+    rename_map = {
+        "Fp1": "EEG Fp1-Pz",
+        "Fp2": "EEG Fp2-REF",
+        "Fz": "EEG-Fz-LE",
+        "F3": "F3-AVG",
+        "F4": "F4-A1",
+        "P3": "P3-A2",
+        "T8": "EEG T4-Pz",
+        "P7": "T5-Pz",
+        "P8": "EEG T6",
+    }
+    base.rename_channels(rename_map)
+
+    n_times = base.n_times
+    extra_names = [
+        "EEG LE-Pz",
+        "Event",
+        "Trigger",
+        "Status",
+        "Photic",
+        "ECG",
+        "EOG",
+        "EMG",
+        "IBI",
+        "Annot",
+        "T3",  # T7 is already present -> must not collide on T3->T7
+    ]
+    extra_data = np.ones((len(extra_names), n_times)) * 1e-4
+    combined = np.vstack([base.get_data(), extra_data])
+    info = mne.create_info(list(base.ch_names) + extra_names, sfreq, "eeg")
+    raw_in = mne.io.RawArray(combined, info, verbose="ERROR")
+    edf = write_edf(raw_in, tmp_path / "messy_300hz_raw.edf")
+
+    cleaned = clean_raw_edf(edf)
+    assert cleaned.info["sfreq"] == 300.0
+    assert set(config.CANONICAL_19_CHANNELS) <= set(cleaned.ch_names)
+    for dropped in ("EEG LE-Pz", "LE", "Event", "Trigger", "Status", "Photic", "ECG", "EOG", "EMG", "IBI", "Annot"):
+        assert dropped not in cleaned.ch_names
+    assert "T3" in cleaned.ch_names and "T7" in cleaned.ch_names
+
+    # Full pipeline runs cleanly at 300 Hz with all 19 canonical channels
+    res = analyze_eeg_file(edf, min_duration_sec=120.0)
+    assert res["status"] == "done", res["failure_reason"]
+    assert res["montage_warning"] is None
+    assert "Loaded 30 channels at 300.0 Hz; retained 19 standard_1020 channels." in res["processing_log"]
+
+
+def test_partial_montage_strict_rejection_and_optional_partial_mode(tmp_path):
+    partial_chs = ("F3", "F4", "C3", "C4", "P3", "P4", "Pz")
+    raw_7 = make_raw(duration=130.0, sfreq=300.0, aux=False, blinks=False, channels=partial_chs)
+    edf_7 = write_edf(raw_7, tmp_path / "seven_ch_filtered.edf")
+
+    # Explicit allow_partial_montage=False rejects cleanly with detected + missing channels.
+    assert config.ALLOW_PARTIAL_MONTAGE is True
+    strict_res = analyze_eeg_file(edf_7, min_duration_sec=120.0, allow_partial_montage=False)
+    assert strict_res["status"] == "failed"
+    assert "Re-record needed" in strict_res["failure_reason"]
+    assert "19-channel 10-20" in strict_res["failure_reason"]
+    assert "detected 7/19: F3, F4, C3, C4, P3, Pz, P4" in strict_res["failure_reason"]
+    assert "O1" in strict_res["failure_reason"] and "Fp1" in strict_res["failure_reason"]
+    assert any("_filtered.edf" in line for line in strict_res["processing_log"])
+
+    # Default (ALLOW_PARTIAL_MONTAGE=True) skips CAR (<16 ch), computes FAA, and nulls missing metrics.
+    active_ref = {
+        "n": 10,
+        "measures": {m: {"mean": 0.0, "sd": 0.5} for m in config.MEASURES},
+    }
+    partial_res = analyze_eeg_file(
+        edf_7,
+        min_duration_sec=120.0,
+        reference_data=active_ref,
+    )
+    assert partial_res["status"] == "done", partial_res["failure_reason"]
+    assert partial_res["montage_warning"] == "Partial montage (7/19 channels)"
+    assert any("average reference skipped" in w.lower() for w in partial_res["warnings"])
+    assert any("skipped average reference" in line.lower() for line in partial_res["processing_log"])
+    assert isinstance(partial_res["measures"]["frontal_alpha_asymmetry"], float)
+    assert partial_res["measures"]["theta_alpha_ratio"] is None
+    assert partial_res["measures"]["alpha_power"] is None
+    assert partial_res["measures"]["beta_power"] is None
+    assert partial_res["measures"]["peak_alpha_frequency"] is None
+    assert isinstance(partial_res["z_scores"]["frontal_alpha_asymmetry"], float)
+    assert partial_res["z_scores"]["peak_alpha_frequency"] is None
+    assert set(partial_res["map_values"]) == set(partial_chs)
+

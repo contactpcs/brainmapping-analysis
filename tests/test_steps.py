@@ -36,7 +36,7 @@ def test_select_channels_drops_aux():
 def test_missing_channel_fails():
     raw = make_raw(duration=2.0).drop_channels(["Cz"])
     with pytest.raises(QualityError, match="Cz"):
-        select_channels(raw)
+        select_channels(raw, allow_partial_montage=False)
 
 
 def test_short_recording_fails(tmp_path):
@@ -254,9 +254,10 @@ def research_edf(tmp_path_factory):
 
 
 def test_research_recording_fails_with_clinical_defaults(research_edf):
-    result = run_pipeline(research_edf)
+    result = run_pipeline(research_edf, allow_partial_montage=False)
     assert result["status"] == "failed"
-    assert result["failure_reason"] == "Re-record needed: Missing required channels: Fp1, Fp2, T7, T8."
+    assert "Re-record needed: Missing required channels: Fp1, Fp2, T7, T8." in result["failure_reason"]
+    assert "19-channel 10-20" in result["failure_reason"]
     assert result["measures"] is None
     assert (result["montage_mode"], result["min_duration_sec"]) == ("standard_1020", 240.0)
 
