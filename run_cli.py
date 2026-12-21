@@ -45,7 +45,7 @@ def print_summary(result):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description="ANAVA qEEG analysis prototype")
-    parser.add_argument("--input", required=True, help="path to an .edf, .bdf, or .nedf file")
+    parser.add_argument("--input", required=True, help="path to an .edf, .bdf, .nedf, or DSI-7 .csv file")
     parser.add_argument("--recording-id", default=None, help="optional recording UUID/identifier")
     parser.add_argument("--condition", default="EC", choices=list(config.VALID_CONDITIONS))
     parser.add_argument("--visit", default="baseline", choices=list(config.VALID_VISITS))
@@ -68,6 +68,18 @@ def main(argv=None):
         default=config.DEFAULT_MIN_DURATION_SEC,
         help="minimum recording length in seconds (clinical runs: keep 240)",
     )
+    parser.add_argument(
+        "--notch-mode",
+        choices=list(config.VALID_NOTCH_MODES),
+        default=config.DEFAULT_NOTCH_MODE,
+        help="mains notch mode: auto (default), 50, 60, or none",
+    )
+    parser.add_argument(
+        "--artifact-repair",
+        choices=list(config.VALID_ARTIFACT_REPAIR_METHODS),
+        default=config.DEFAULT_ARTIFACT_REPAIR,
+        help="optional artifact repair: none (default), ica, or autoreject",
+    )
     args = parser.parse_args(argv)
 
     try:
@@ -82,6 +94,8 @@ def main(argv=None):
             montage_mode=args.montage_mode,
             min_duration_sec=args.min_duration,
             recording_id=args.recording_id,
+            notch_mode=args.notch_mode,
+            artifact_repair=args.artifact_repair,
         )
         Path(args.output).write_text(
             json.dumps(result, indent=2, allow_nan=False) + "\n", encoding="utf-8", newline="\n"

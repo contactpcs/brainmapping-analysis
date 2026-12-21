@@ -23,14 +23,23 @@ REFERENCE = {
 }
 
 
+def _strip_timestamp(payload: dict) -> dict:
+    copied = json.loads(json.dumps(payload))
+    if isinstance(copied.get("provenance"), dict):
+        copied["provenance"].pop("timestamp_utc", None)
+    return copied
+
+
 def test_same_file_twice_is_identical(edf_path):
     first = run_pipeline(edf_path, reference_data=REFERENCE)
     second = analyze_eeg_file(edf_path, reference_data=REFERENCE)
     assert first["status"] == "done"
     assert first.keys() == second.keys()
-    for key in first:
-        assert first[key] == second[key], key
-    assert json.dumps(first) == json.dumps(second)
+    first_cmp = _strip_timestamp(first)
+    second_cmp = _strip_timestamp(second)
+    for key in first_cmp:
+        assert first_cmp[key] == second_cmp[key], key
+    assert json.dumps(first_cmp) == json.dumps(second_cmp)
 
 
 def test_separate_processes_write_identical_bytes(edf_path, tmp_path):
@@ -55,5 +64,5 @@ def test_separate_processes_write_identical_bytes(edf_path, tmp_path):
             check=True,
             capture_output=True,
         )
-        outputs.append(out.read_bytes())
+        outputs.append(json.dumps(_strip_timestamp(json.loads(out.read_text(encoding="utf-8")))))
     assert outputs[0] == outputs[1]

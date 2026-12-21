@@ -735,11 +735,11 @@
             </div>
             <div style="min-width:0">
               <div class="dropzone-title" id="selectedFileLabel">Drop an .edf recording here or choose a file</div>
-              <div class="dropzone-sub" id="selectedFileSub">Supports .edf, .bdf, and .nedf (deleted from temp storage immediately after run)</div>
+              <div class="dropzone-sub" id="selectedFileSub">Supports .edf, .bdf, .nedf, and DSI-7 .csv (deleted from temp storage immediately after run)</div>
             </div>
           </div>
           <button type="button" class="btn btn-sm" id="browseEdfBtn">Browse File</button>
-          <input type="file" id="edfFileInput" accept=".edf,.bdf,.nedf" hidden />
+          <input type="file" id="edfFileInput" accept=".edf,.bdf,.nedf,.csv" hidden />
         </div>
 
         <div class="controls-actions">
@@ -1658,8 +1658,32 @@
         el("rawJsonPre").textContent = JSON.stringify(result, null, 2);
       }
 
-      function showError(msg) {
-        el("errorBannerText").textContent = msg;
+      function showError(errInfo) {
+        const container = el("errorBannerText");
+        container.innerHTML = "";
+        if (errInfo && typeof errInfo === "object" && (errInfo.error_code || errInfo.title || errInfo.message)) {
+          const head = document.createElement("div");
+          head.style.fontWeight = "700";
+          const code = errInfo.error_code ? `[${errInfo.error_code}] ` : "";
+          head.textContent = `${code}${errInfo.title || "Error"}`;
+          container.appendChild(head);
+
+          if (errInfo.message) {
+            const msg = document.createElement("div");
+            msg.style.marginTop = "4px";
+            msg.textContent = errInfo.message;
+            container.appendChild(msg);
+          }
+          if (errInfo.suggested_action) {
+            const act = document.createElement("div");
+            act.style.marginTop = "6px";
+            act.style.fontSize = "12.5px";
+            act.textContent = `Suggested action: ${errInfo.suggested_action}`;
+            container.appendChild(act);
+          }
+        } else {
+          container.textContent = String(errInfo || "Failed to analyze recording.");
+        }
         el("errorBanner").classList.add("show");
       }
       function clearError() {
@@ -1771,6 +1795,10 @@
             if (payload.result) {
               renderResult(payload);
             }
+            if (payload.error_code) {
+              showError(payload);
+              return;
+            }
             throw new Error(payload.detail || `Server returned HTTP ${resp.status}`);
           }
           renderResult(payload);
@@ -1832,8 +1860,8 @@
             if (!envelope.result || typeof envelope.result !== "object" || !("status" in envelope.result)) {
               throw new Error("Selected JSON does not look like an ANAVA eeg_result payload.");
             }
-            if (envelope.result.status === "failed" && envelope.result.failure_reason) {
-              showError(envelope.result.failure_reason);
+            if (envelope.result.status === "failed") {
+              showError(envelope.result.error || envelope.result.failure_reason || "Recording failed.");
             }
             renderResult(envelope);
           } catch (err) {

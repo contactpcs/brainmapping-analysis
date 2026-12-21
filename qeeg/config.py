@@ -1,10 +1,11 @@
 """Fixed pipeline settings. Changing any value requires a new PIPELINE_VERSION."""
 
-PIPELINE_VERSION = "0.3.0"
+PIPELINE_VERSION = "0.4.0"
 RANDOM_STATE = 42
 DISCLAIMER = "For research and wellness use. Not a diagnosis. The treating doctor decides."
 VALID_CONDITIONS = ("EC", "EO")
 VALID_VISITS = ("baseline", "followup")
+SUPPORTED_FORMATS = (".edf", ".bdf", ".nedf", ".csv")
 
 # Strict clinical set (PRD default).
 REQUIRED_CHANNELS_1020 = (
@@ -32,6 +33,8 @@ PARTIAL_CAR_MIN_CHANNELS = 16
 # Step 1: load and check
 DEFAULT_MIN_DURATION_SEC = 240.0
 MIN_DURATION_FLOOR_SEC = 60.0  # step 5 needs this much clean data
+STARTUP_TRIM_HP_SEC = 5.0  # trim startup transient on DSI-7 CSVs with online HP filter
+LOW_PASS_WARNING_HZ = 40.0  # warn when pre-applied LP attenuates below 40 Hz
 # Bad channels are judged on a band-passed copy, in short windows, so that eye
 # blinks and isolated transients do not condemn a healthy channel before ICA.
 CHECK_L_FREQ, CHECK_H_FREQ = 1.0, 40.0
@@ -50,17 +53,27 @@ POP_CAP_MULTIPLE = 4.0
 MAX_POP_FRACTION = 0.15
 MAX_BAD_CHANNELS = 3
 
-# Step 2: standardise
+# Step 2: standardise & mains-noise detection
 SFREQ = 250.0
 NOTCH_HZ = 50.0
 L_FREQ, H_FREQ = 1.0, 40.0
+VALID_NOTCH_MODES = ("auto", "50", "60", "none")
+DEFAULT_NOTCH_MODE = "auto"
+MAINS_CANDIDATES_HZ = (50.0, 60.0)
+MAINS_BAND_HALF_WIDTH_HZ = 1.0
+MAINS_FLANK_INNER_HZ = 2.0
+MAINS_FLANK_OUTER_HZ = 4.0
+MAINS_SNR_THRESHOLD = 3.0
 
-# Step 3: ICA blink removal
+# Step 3: optional artifact repair (ICA / AutoReject)
+VALID_ARTIFACT_REPAIR_METHODS = ("none", "ica", "autoreject")
+DEFAULT_ARTIFACT_REPAIR = "none"
 ICA_COMPONENTS = 15
 ICA_MAX_ITER = 500
 EOG_CHANNEL_PAIRS = (("Fp1", "Fp2"), ("AF3", "AF4"))  # first pair present is used
 EOG_THRESHOLD = 3.0
 POSTERIOR_GUARD_CHANNELS = ("O1", "O2", "Pz")
+ICALABEL_CONFIDENCE_THRESHOLD = 0.7
 
 # Steps 4-5: epochs and quality
 LOW_RETENTION_PCT = 60.0  # warn below this; does not fail the recording

@@ -276,7 +276,12 @@ def test_research_recording_runs_end_to_end(research_edf):
     before = standardise(raw, [])
     assert_blinks_attenuated(before, remove_blinks(before, []), ("AF3", "AF4"), duration=117.0)
 
-    result = run_pipeline(research_edf, montage_mode="research_1010", min_duration_sec=60.0)
+    result = run_pipeline(
+        research_edf,
+        montage_mode="research_1010",
+        min_duration_sec=60.0,
+        artifact_repair="ica",
+    )
     assert result["status"] == "done", result["failure_reason"]
     assert set(result["measures"]) == set(config.MEASURES)
     assert all(np.isfinite(v) for v in result["measures"].values())

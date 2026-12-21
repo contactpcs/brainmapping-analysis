@@ -10,3 +10,7 @@ defusedxml==0.7.1
 # tests (edfio writes the synthetic .edf/.bdf fixtures)
 pytest==9.2.0
 edfio==0.4.18
+# Optional Phase 1 artifact-repair extras (install manually if desired):
+# picard
+# mne-icalabel
+# autoreject

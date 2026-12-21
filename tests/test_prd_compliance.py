@@ -65,8 +65,8 @@ def test_multiformat_edf_bdf_nedf_and_legacy_labels(tmp_path):
 
 def test_extra_channels_dropped_before_car(tmp_path):
     base_raw = make_raw(duration=250.0, aux=False)
-    base_edf = write_edf(base_raw, tmp_path / "base_19.edf")
-    base_res = run_pipeline(base_edf)
+    base_bdf = write_bdf(base_raw, tmp_path / "base_19.bdf")
+    base_res = run_pipeline(base_bdf)
 
     # Add extra 10-10 and auxiliary channels carrying strong 10 Hz interference.
     extra_names = ["AF3", "AF4", "FC5", "FC6", "CP1", "CP2", "ECG", "EOG", "EMG", "STI"]
