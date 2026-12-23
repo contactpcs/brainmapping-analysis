@@ -3,10 +3,12 @@
 For research and wellness use. Not a diagnosis. The treating doctor decides.
 """
 
+import math
 from datetime import datetime, timezone
 from pathlib import Path
 
 import mne
+import numpy as np
 from threadpoolctl import threadpool_limits
 
 from . import config
@@ -21,9 +23,9 @@ from .errors import (
 )
 from .features import compute_measures, welch_psd
 from .io_loader import load_and_validate, validate_settings
-from .preprocess import remove_blinks, standardise
+from .preprocess import build_waveform_preview, remove_blinks, standardise
 from .quality import QualityError, build_qc_report, count_clean_epochs_ptp, gate_epochs, quality_warnings
-from .scoring import get_reference_status, score
+from .scoring import compare_results, get_reference_status, score
 
 __all__ = [
     "DISCLAIMER",
@@ -36,6 +38,7 @@ __all__ = [
     "MontageError",
     "QualityError",
     "analyze_eeg_file",
+    "compare_results",
     "run_pipeline",
 ]
 
@@ -59,6 +62,7 @@ def run_pipeline(
     allow_partial_montage: bool | None = None,
     notch_mode: str = config.DEFAULT_NOTCH_MODE,
     artifact_repair: str = config.DEFAULT_ARTIFACT_REPAIR,
+    preview_sink: dict | None = None,
 ):
     """Analyse one EDF/BDF/NEDF/DSI-7 CSV file and return an eeg_result dict.
 
@@ -127,6 +131,7 @@ def run_pipeline(
         "bands": None,
         "reference_status": ref_status,
         "map_values": None,
+        "psd": None,
         "qc": None,
         "provenance": provenance,
         "processing_log": log,
@@ -167,6 +172,7 @@ def run_pipeline(
                 }
             )
 
+            raw_pre_copy = raw.copy() if preview_sink is not None else None
             raw_std, std_info = standardise(
                 raw,
                 log,
@@ -198,6 +204,8 @@ def run_pipeline(
                 raw_clean = raw_std
 
             clean_after, _ = count_clean_epochs_ptp(raw_clean)
+            if preview_sink is not None and raw_pre_copy is not None:
+                preview_sink["preview"] = build_waveform_preview(raw_pre_copy, raw_clean)
             qc = build_qc_report(
                 raw_clean,
                 expected_channels=expected_channels,
@@ -244,6 +252,25 @@ def run_pipeline(
         psd, freqs = welch_psd(epochs)
         measures = compute_measures(psd, freqs, epochs.ch_names)
         result.update(score(measures, psd, freqs, epochs.ch_names, ref))
+        psd_uv2 = psd * 1e12
+        psd_db = 10.0 * np.log10(np.maximum(psd_uv2, config.PSD_DB_FLOOR_EPS))
+        result["psd"] = {
+            "freqs_hz": [round(float(f), 4) for f in freqs],
+            "units": "V^2/Hz",
+            "channels": {
+                ch: [float(v) for v in psd[i]]
+                for i, ch in enumerate(epochs.ch_names)
+            },
+            "power_uv2_hz": {
+                ch: [round(float(v), 6) if math.isfinite(float(v)) else 0.0 for v in psd_uv2[i]]
+                for i, ch in enumerate(epochs.ch_names)
+            },
+            "power_db": {
+                ch: [round(float(v), 4) if math.isfinite(float(v)) else -120.0 for v in psd_db[i]]
+                for i, ch in enumerate(epochs.ch_names)
+            },
+            "pre_applied_lp_hz": meta.get("lowpass_hz"),
+        }
 
     warnings_list = extra_warnings + quality_warnings(bad, quality_pct)
     if n_retained < expected_n:
@@ -282,6 +309,7 @@ def analyze_eeg_file(
     allow_partial_montage: bool | None = None,
     notch_mode: str = config.DEFAULT_NOTCH_MODE,
     artifact_repair: str = config.DEFAULT_ARTIFACT_REPAIR,
+    preview_sink: dict | None = None,
 ) -> dict:
     """Queue-ready entrypoint returning an eeg_result dictionary for one EEG file."""
     return run_pipeline(
@@ -295,4 +323,5 @@ def analyze_eeg_file(
         allow_partial_montage=allow_partial_montage,
         notch_mode=notch_mode,
         artifact_repair=artifact_repair,
+        preview_sink=preview_sink,
     )

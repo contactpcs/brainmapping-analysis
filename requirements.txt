@@ -7,6 +7,9 @@ scikit-learn==1.10.0
 threadpoolctl==3.8.0
 # XML parser required by mne.io.read_raw_nedf
 defusedxml==0.7.1
+# Phase 4 PDF report generation (pure Python)
+reportlab==4.5.1
+matplotlib==3.11.2
 # tests (edfio writes the synthetic .edf/.bdf fixtures)
 pytest==9.2.0
 edfio==0.4.18

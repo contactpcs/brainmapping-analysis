@@ -9,3 +9,7 @@ __pycache__/
 *result*.json
 output*.json
 hf_results/
+data/*.db
+*.db
+*.db-wal
+*.db-shm

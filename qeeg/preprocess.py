@@ -1,12 +1,17 @@
 """Steps 2-4: mains-noise detection, standardise, optional artifact repair, and epoching."""
 
+from collections import OrderedDict
+from fractions import Fraction
 import importlib.util
+import threading
+import time
+import uuid
 import warnings
 
 import mne
 import numpy as np
 from mne.preprocessing import ICA
-from scipy.signal import welch
+from scipy.signal import resample_poly, welch
 
 from . import config
 
@@ -292,3 +297,176 @@ def apply_autoreject(epochs, log):
 def make_epochs(raw):
     """Non-overlapping fixed-length epochs (before amplitude rejection)."""
     return mne.make_fixed_length_epochs(raw, duration=config.EPOCH_S, overlap=0.0, preload=True)
+
+
+def _resample_to_preview(data_uv: np.ndarray, src_sfreq: float, target_sfreq: float) -> tuple[np.ndarray, float]:
+    """Anti-aliased polyphase resampling to preview rate, returning (float32 array, actual_sfreq)."""
+    if src_sfreq <= target_sfreq * 1.01:
+        return data_uv.astype(np.float32, copy=True), float(src_sfreq)
+    ratio = Fraction(target_sfreq / src_sfreq).limit_denominator(200)
+    up, down = ratio.numerator, ratio.denominator
+    resampled = resample_poly(data_uv, up, down, axis=-1)
+    actual_sfreq = float(src_sfreq) * (up / down)
+    return resampled.astype(np.float32), actual_sfreq
+
+
+def build_waveform_preview(raw_pre, raw_filtered) -> dict:
+    """Build a downsampled (µV) raw-vs-filtered waveform preview with per-epoch rejection mask."""
+    ch_names = list(raw_filtered.ch_names)
+    src_pre_sfreq = float(raw_pre.info["sfreq"])
+    src_flt_sfreq = float(raw_filtered.info["sfreq"])
+    target_sfreq = float(config.PREVIEW_TARGET_SFREQ_HZ)
+
+    pre_data_uv = raw_pre.copy().pick(ch_names).get_data() * 1e6
+    flt_data_uv = raw_filtered.get_data() * 1e6
+
+    pre_ds, pre_actual = _resample_to_preview(pre_data_uv, src_pre_sfreq, target_sfreq)
+    flt_ds, flt_actual = _resample_to_preview(flt_data_uv, src_flt_sfreq, target_sfreq)
+
+    n_samples = min(pre_ds.shape[1], flt_ds.shape[1])
+    pre_ds = pre_ds[:, :n_samples]
+    flt_ds = flt_ds[:, :n_samples]
+    preview_sfreq = round(flt_actual, 3)
+    duration_s = round(n_samples / flt_actual, 3) if flt_actual > 0 else 0.0
+
+    # Compute exact epoch rejection mask on full-resolution filtered signal.
+    epochs = make_epochs(raw_filtered)
+    ep_data = epochs.get_data() if len(epochs) > 0 else np.empty((0, len(ch_names), 0))
+    epoch_mask = []
+    for i in range(len(epochs)):
+        ptp = np.ptp(ep_data[i], axis=1)
+        bad_idx = np.where(ptp > config.REJECT_PTP_V)[0]
+        offending = [ch_names[j] for j in bad_idx]
+        start_s = round(i * config.EPOCH_S, 3)
+        end_s = round((i + 1) * config.EPOCH_S, 3)
+        is_rejected = len(offending) > 0
+        epoch_mask.append(
+            {
+                "epoch_index": i,
+                "start_s": start_s,
+                "end_s": end_s,
+                "is_rejected": is_rejected,
+                "offending_channels": offending,
+                "reason": (
+                    f"PTP > {config.REJECT_PTP_V * 1e6:.0f} µV on {', '.join(offending)}"
+                    if is_rejected
+                    else None
+                ),
+            }
+        )
+
+    return {
+        "channels": ch_names,
+        "preview_sfreq_hz": preview_sfreq,
+        "source_raw_sfreq_hz": round(pre_actual, 3),
+        "duration_s": duration_s,
+        "epoch_length_s": float(config.EPOCH_S),
+        "raw_uv": pre_ds,
+        "filtered_uv": flt_ds,
+        "epoch_mask": epoch_mask,
+    }
+
+
+class WaveformPreviewCache:
+    """Thread-safe bounded LRU + TTL cache for downsampled waveform previews."""
+
+    def __init__(
+        self,
+        max_entries: int = config.PREVIEW_MAX_ENTRIES,
+        ttl_seconds: float = config.PREVIEW_TTL_SECONDS,
+    ):
+        self.max_entries = max(1, int(max_entries))
+        self.ttl_seconds = float(ttl_seconds)
+        self._lock = threading.Lock()
+        self._entries: OrderedDict[str, tuple[float, dict]] = OrderedDict()
+
+    def _evict_expired(self, now: float) -> None:
+        expired = [k for k, (ts, _) in self._entries.items() if now - ts > self.ttl_seconds]
+        for k in expired:
+            self._entries.pop(k, None)
+
+    def put(self, preview: dict) -> tuple[str, dict]:
+        preview_id = str(uuid.uuid4())
+        now = time.monotonic()
+        with self._lock:
+            self._evict_expired(now)
+            self._entries[preview_id] = (now, preview)
+            self._entries.move_to_end(preview_id)
+            while len(self._entries) > self.max_entries:
+                self._entries.popitem(last=False)
+        meta = {
+            "preview_available": True,
+            "preview_id": preview_id,
+            "preview_sfreq_hz": preview["preview_sfreq_hz"],
+            "duration_s": preview["duration_s"],
+            "max_window_s": float(config.PREVIEW_MAX_WINDOW_S),
+            "channels": list(preview["channels"]),
+            "epoch_length_s": preview["epoch_length_s"],
+        }
+        return preview_id, meta
+
+    def get_window(
+        self,
+        preview_id: str,
+        start_s: float = 0.0,
+        window_s: float = config.PREVIEW_DEFAULT_WINDOW_S,
+        channels: list[str] | None = None,
+    ) -> dict | None:
+        now = time.monotonic()
+        with self._lock:
+            self._evict_expired(now)
+            item = self._entries.get(preview_id)
+            if item is None:
+                return None
+            _, preview = item
+            self._entries.move_to_end(preview_id)
+
+        sfreq = float(preview["preview_sfreq_hz"])
+        duration_s = float(preview["duration_s"])
+        win = max(1.0, min(float(window_s), float(config.PREVIEW_MAX_WINDOW_S)))
+        start = max(0.0, min(float(start_s), max(0.0, duration_s - 0.1)))
+        end = min(duration_s, start + win)
+
+        avail = preview["channels"]
+        if channels:
+            req = [c for c in channels if c in avail]
+            selected = req if req else list(avail)
+        else:
+            selected = list(avail)
+        idx_map = {ch: i for i, ch in enumerate(avail)}
+
+        s_idx = int(round(start * sfreq))
+        e_idx = min(preview["raw_uv"].shape[1], max(s_idx + 1, int(round(end * sfreq))))
+        actual_start = round(s_idx / sfreq, 3)
+        actual_end = round(e_idx / sfreq, 3)
+
+        raw_slice = {
+            ch: [round(float(v), 2) for v in preview["raw_uv"][idx_map[ch], s_idx:e_idx]]
+            for ch in selected
+        }
+        flt_slice = {
+            ch: [round(float(v), 2) for v in preview["filtered_uv"][idx_map[ch], s_idx:e_idx]]
+            for ch in selected
+        }
+        overlapping = [
+            ep for ep in preview["epoch_mask"]
+            if ep["is_rejected"] and ep["end_s"] > actual_start and ep["start_s"] < actual_end
+        ]
+
+        return {
+            "preview_id": preview_id,
+            "start_s": actual_start,
+            "end_s": actual_end,
+            "window_s": win,
+            "duration_s": duration_s,
+            "preview_sfreq_hz": sfreq,
+            "channels": selected,
+            "raw_uv": raw_slice,
+            "filtered_uv": flt_slice,
+            "rejected_epochs": overlapping,
+        }
+
+    def __len__(self) -> int:
+        with self._lock:
+            self._evict_expired(time.monotonic())
+            return len(self._entries)

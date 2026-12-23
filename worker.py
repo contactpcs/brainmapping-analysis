@@ -18,6 +18,7 @@ def analyze_eeg_file(
     allow_partial_montage=None,
     notch_mode=config.DEFAULT_NOTCH_MODE,
     artifact_repair=config.DEFAULT_ARTIFACT_REPAIR,
+    preview_sink=None,
 ) -> dict:
     """Analyse one EDF/BDF/NEDF/DSI-7 CSV file and return an eeg_result dictionary."""
     return _analyze_eeg_file(
@@ -31,4 +32,5 @@ def analyze_eeg_file(
         allow_partial_montage=allow_partial_montage,
         notch_mode=notch_mode,
         artifact_repair=artifact_repair,
+        preview_sink=preview_sink,
     )

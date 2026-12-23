@@ -9,6 +9,7 @@ import sys
 from pathlib import Path
 
 from qeeg import config, run_pipeline
+from qeeg.batch import discover_eeg_files, run_batch
 
 DISCLAIMER = config.DISCLAIMER
 
@@ -45,11 +46,14 @@ def print_summary(result):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description="ANAVA qEEG analysis prototype")
-    parser.add_argument("--input", required=True, help="path to an .edf, .bdf, .nedf, or DSI-7 .csv file")
+    parser.add_argument("--input", default=None, help="path to an .edf, .bdf, .nedf, or DSI-7 .csv file")
     parser.add_argument("--recording-id", default=None, help="optional recording UUID/identifier")
     parser.add_argument("--condition", default="EC", choices=list(config.VALID_CONDITIONS))
     parser.add_argument("--visit", default="baseline", choices=list(config.VALID_VISITS))
-    parser.add_argument("--output", required=True, help="where to write the result JSON")
+    parser.add_argument("--output", default=None, help="where to write the result JSON")
+    parser.add_argument("--batch", default=None, help="directory of EEG files to process in batch mode")
+    parser.add_argument("--out", default=None, help="CSV output path for --batch mode")
+    parser.add_argument("--recursive", action="store_true", help="scan subdirectories in --batch mode")
     parser.add_argument(
         "--reference-json",
         "--reference",
@@ -81,6 +85,36 @@ def main(argv=None):
         help="optional artifact repair: none (default), ica, or autoreject",
     )
     args = parser.parse_args(argv)
+
+    if args.batch:
+        if not args.out:
+            print("Error: --out <summary.csv> is required with --batch.", file=sys.stderr)
+            return 1
+        try:
+            files = discover_eeg_files(args.batch, recursive=args.recursive)
+            batch_res = run_batch(
+                files,
+                condition=args.condition,
+                visit=args.visit,
+                min_duration_sec=args.min_duration,
+                notch_mode=args.notch_mode,
+                artifact_repair=args.artifact_repair,
+                montage_mode=args.montage_mode,
+            )
+            out_path = Path(args.out)
+            out_path.parent.mkdir(parents=True, exist_ok=True)
+            out_path.write_text(batch_res["csv"], encoding="utf-8", newline="")
+        except (OSError, ValueError) as exc:
+            print(f"Error: {exc}", file=sys.stderr)
+            return 1
+        s = batch_res["summary"]
+        print(f"Batch complete: {s['succeeded']}/{s['total']} succeeded, {s['failed']} failed -> {args.out}")
+        print(config.DISCLAIMER)
+        return 0
+
+    if not args.input or not args.output:
+        print("Error: --input and --output are required unless --batch is specified.", file=sys.stderr)
+        return 1
 
     try:
         reference = None

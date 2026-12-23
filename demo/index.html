@@ -701,6 +701,468 @@
       font-weight: 600;
       color: var(--text-secondary);
     }
+
+    /* Phase 2: Mode Switch & Compare View */
+    .mode-switch {
+      display: inline-flex;
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 3px;
+      gap: 4px;
+      margin-bottom: 16px;
+    }
+    .mode-btn {
+      border: 0;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 7px 14px;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+    .mode-btn.active {
+      background: var(--surface);
+      color: var(--accent-text);
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+    }
+    .compare-view { display: none; }
+    .compare-view.show { display: block; }
+    .single-view.hidden { display: none; }
+
+    .compare-notice {
+      padding: 9px 14px;
+      border-radius: 8px;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      color: #1e3a8a;
+      font-size: 12.5px;
+      font-weight: 600;
+      margin-bottom: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .compare-inputs-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+    @media (max-width: 820px) {
+      .compare-inputs-grid { grid-template-columns: 1fr; }
+    }
+    .compare-slot {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 13px 14px;
+      background: var(--bg);
+    }
+    .compare-slot.slot-error {
+      border-color: var(--err-border);
+      background: var(--err-bg);
+    }
+    .compare-slot-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .compare-slot-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    .compare-slot-file {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-top: 8px;
+      word-break: break-all;
+    }
+    .compare-shared-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .compare-topo-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      padding: 14px 18px 18px;
+    }
+    @media (max-width: 1020px) {
+      .compare-topo-grid { grid-template-columns: 1fr; }
+    }
+    .compare-panel {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      background: #fcfdff;
+    }
+    .compare-panel-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 2px;
+    }
+    .compare-panel-sub {
+      font-size: 11.5px;
+      font-family: var(--mono);
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+    .compare-stage {
+      position: relative;
+      width: 240px;
+      height: 240px;
+    }
+    .compare-stage canvas,
+    .compare-stage svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+    .compare-cb-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 8px;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--text-secondary);
+    }
+    .compare-cb {
+      width: 140px;
+      height: 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+    }
+    .delta-cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      padding: 14px 18px 18px;
+    }
+    .delta-card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      background: #fcfdff;
+    }
+    .delta-val-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 6px;
+      font-family: var(--mono);
+      font-variant-numeric: tabular-nums;
+    }
+    .delta-main {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .delta-pct {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+    .delta-pair {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-top: 4px;
+    }
+    .delta-dir {
+      font-size: 12px;
+      color: var(--accent-text);
+      margin-top: 6px;
+      font-weight: 600;
+    }
+    .carry-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+      align-items: center;
+      justify-content: flex-end;
+    }
+    .autoscale-badge {
+      display: none;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      color: var(--warn-text);
+    }
+    .autoscale-badge.show { display: inline-flex; }
+
+    /* Multi-Visit Timeline */
+    .timeline-view { display: none; }
+    .timeline-view.show { display: block; }
+    .tl-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      gap: 10px;
+    }
+    .tl-hint {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 6px;
+    }
+    .trend-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 14px;
+      padding: 14px 18px 18px;
+    }
+    .trend-card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      background: #fcfdff;
+    }
+    .trend-card-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .trend-svg {
+      width: 100%;
+      height: 150px;
+      display: block;
+    }
+    .scrubber-grid {
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      gap: 18px;
+      padding: 14px 18px 18px;
+      align-items: center;
+    }
+    @media (max-width: 820px) {
+      .scrubber-grid { grid-template-columns: 1fr; }
+    }
+    .scrubber-meta {
+      display: grid;
+      gap: 8px;
+    }
+    .table-wrap {
+      overflow-x: auto;
+      max-height: 360px;
+      overflow-y: auto;
+    }
+    table.tl-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+    }
+    table.tl-table th, table.tl-table td {
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      white-space: nowrap;
+    }
+    table.tl-table th {
+      position: sticky;
+      top: 0;
+      background: var(--surface-muted);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      z-index: 1;
+    }
+    .flag-chip {
+      display: inline-block;
+      padding: 1px 6px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 600;
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      color: var(--warn-text);
+      margin-right: 3px;
+    }
+    .save-tl-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: flex-end;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+
+    /* Phase 3: Waveform Viewer, Overlaid PSD & QC/Provenance */
+    .viz-card { margin-bottom: 18px; }
+    .viz-toolbar {
+      padding: 10px 18px 0;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .viz-body { padding: 12px 18px 16px; }
+    .wf-canvas-wrap, .psd-canvas-wrap {
+      position: relative;
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #ffffff;
+      overflow: hidden;
+    }
+    .wf-canvas { display: block; width: 100%; height: 420px; }
+    .psd-canvas { display: block; width: 100%; height: 300px; }
+    .wf-pager {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .wf-ch-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px 10px;
+      margin-top: 10px;
+      font-size: 11.5px;
+      color: var(--text-secondary);
+    }
+    .wf-ch-bar label {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      font-family: var(--mono);
+      cursor: pointer;
+    }
+    .inline-note {
+      padding: 16px 18px;
+      border-radius: 8px;
+      background: var(--surface-muted);
+      color: var(--text-secondary);
+      font-size: 13px;
+    }
+    .qc-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .qc-stat {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      background: var(--bg);
+    }
+    .qc-status-badge {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      font-family: var(--mono);
+    }
+    .qc-clean { background: var(--ok-bg); color: var(--ok-text); }
+    .qc-interpolated { background: var(--warn-bg); color: var(--warn-text); }
+    .qc-omitted { background: var(--surface-muted); color: var(--text-muted); }
+    .qc-bad_high_noise, .qc-flatline { background: var(--err-bg); color: var(--err-text); }
+    tr.row-warn td { background: #fffdf2; }
+    tr.row-bad td { background: #fef6f6; }
+    tr.row-omitted td { color: var(--text-muted); }
+    .prov-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 8px 14px;
+      margin-top: 12px;
+    }
+    .prov-item {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      background: var(--bg);
+    }
+    .prov-item.prov-warn {
+      background: var(--warn-bg);
+      border-color: var(--warn-border);
+    }
+    .prov-key {
+      font-size: 10.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+    .prov-val {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--text);
+      margin-top: 2px;
+      word-break: break-word;
+    }
+    /* Phase 4: Batch Processing View */
+    .batch-view { display: none; }
+    .batch-view.show { display: block; }
+    .batch-kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(120px, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .batch-kpi {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      background: var(--surface);
+    }
+    .batch-kpi .kpi-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+    .batch-kpi .kpi-val {
+      font-family: var(--mono);
+      font-size: 22px;
+      font-weight: 700;
+      margin-top: 2px;
+      color: var(--text);
+    }
+    .batch-kpi.ok .kpi-val { color: #2F6655; }
+    .batch-kpi.bad .kpi-val { color: #9A5266; }
+    .batch-pill {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 600;
+      font-family: var(--mono);
+    }
+    .batch-pill-ok { background: #EEF5F2; color: #2F6655; }
+    .batch-pill-err { background: #F7EEF1; color: #9A5266; }
+    .batch-pill-warn { background: #F6EFE2; color: #8A6424; }
   </style>
 </head>
 <body>
@@ -721,6 +1183,15 @@
       </div>
     </header>
 
+    <!-- Mode Switch -->
+    <div class="mode-switch" role="tablist" aria-label="Viewer mode">
+      <button type="button" class="mode-btn active" id="modeSingleBtn" role="tab" aria-selected="true">Single Scan</button>
+      <button type="button" class="mode-btn" id="modeCompareBtn" role="tab" aria-selected="false">Compare (Post - Baseline)</button>
+      <button type="button" class="mode-btn" id="modeTimelineBtn" role="tab" aria-selected="false">Timeline</button>
+      <button type="button" class="mode-btn" id="modeBatchBtn" role="tab" aria-selected="false">Batch</button>
+    </div>
+
+    <div class="single-view" id="singleView">
     <!-- Controls Bar -->
     <section class="card controls-card">
       <div class="controls-grid">
@@ -801,9 +1272,13 @@
           <div class="topo-controls" id="topoControls">
             <div class="tab-group" id="metricTabs"></div>
             <div class="topo-toggles">
+              <label><input type="checkbox" id="toggleSingleAutoScale" /> Auto-scale</label>
               <label><input type="checkbox" id="toggleContours" checked /> Contours</label>
               <label><input type="checkbox" id="toggleLabels" checked /> Labels</label>
             </div>
+          </div>
+          <div style="padding:6px 18px 0;">
+            <span class="autoscale-badge" id="singleAutoScaleBadge">Auto-scaled - do not compare colors across scans</span>
           </div>
 
           <div class="topo-body" id="topoBody">
@@ -843,6 +1318,137 @@
       <!-- Signal Quality & Metadata Strip -->
       <section class="card meta-strip" id="metaStrip"></section>
 
+      <div class="carry-bar">
+        <button type="button" class="btn btn-sm" id="useAsBaselineBtn">Use as Baseline in Compare</button>
+        <button type="button" class="btn btn-sm" id="useAsPostBtn">Use as Post in Compare</button>
+        <button type="button" class="btn btn-sm btn-primary" id="toggleSaveToTlBtn">Save to Patient Timeline</button>
+      </div>
+      <div class="save-tl-bar" id="saveToTlPanel" style="display:none;">
+        <div class="field">
+          <label for="quickPatientId">De-identified Patient ID</label>
+          <input type="text" id="quickPatientId" placeholder="ANV-001" list="tlPatientDatalist" style="width:140px;" />
+        </div>
+        <div class="field">
+          <label for="quickVisitLabel">Visit label</label>
+          <input type="text" id="quickVisitLabel" placeholder="Follow-up" style="width:140px;" />
+        </div>
+        <div class="field">
+          <label for="quickRecordedAt">Recorded date</label>
+          <input type="date" id="quickRecordedAt" style="width:145px;" />
+        </div>
+        <button type="button" class="btn btn-primary btn-sm" id="confirmSaveToTlBtn">Save Visit</button>
+        <span id="quickSaveMsg" style="font-size:12px; color:var(--accent-text);"></span>
+      </div>
+
+      <!-- Phase 3: Interactive Overlaid PSD Plot (1-40 Hz) -->
+      <section class="card viz-card" id="psdCard">
+        <div class="panel-header">
+          <div>
+            <h2 class="panel-title">Overlaid Welch PSD (1–40 Hz)</h2>
+            <p class="panel-subtitle" id="psdSubtitle">Descriptive power spectrum with Delta, Theta, Alpha, Beta, and Low Gamma bands</p>
+          </div>
+          <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
+            <div class="tab-group">
+              <button type="button" class="tab-pill active" id="psdUnitLinear">Linear (µV²/Hz)</button>
+              <button type="button" class="tab-pill" id="psdUnitDb">dB</button>
+            </div>
+          </div>
+        </div>
+        <div class="viz-toolbar">
+          <div class="tab-group" id="psdPresets">
+            <button type="button" class="btn btn-sm" data-psd-preset="core4">Core 4 (F3,F4,O1,O2)</button>
+            <button type="button" class="btn btn-sm" data-psd-preset="frontal">Frontal</button>
+            <button type="button" class="btn btn-sm" data-psd-preset="posterior">Posterior</button>
+            <button type="button" class="btn btn-sm" data-psd-preset="all">All</button>
+          </div>
+          <div id="psdLpBadge" class="autoscale-badge"></div>
+        </div>
+        <div class="viz-body">
+          <div id="psdNotice" class="inline-note" style="display:none;"></div>
+          <div class="psd-canvas-wrap" id="psdCanvasWrap">
+            <canvas class="psd-canvas" id="psdCanvas"></canvas>
+          </div>
+          <div class="wf-ch-bar" id="psdChannelPills"></div>
+        </div>
+      </section>
+
+      <!-- Phase 3: Scrollable Raw vs. Filtered Waveform Viewer -->
+      <section class="card viz-card" id="waveformCard">
+        <div class="panel-header">
+          <div>
+            <h2 class="panel-title">Raw vs. Filtered Waveform Viewer</h2>
+            <p class="panel-subtitle">Downsampled live preview (µV) with shaded rejected 2 s epoch bands</p>
+          </div>
+          <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
+            <div class="tab-group">
+              <button type="button" class="tab-pill active" data-wf-mode="filtered" id="wfModeFiltered">Filtered</button>
+              <button type="button" class="tab-pill" data-wf-mode="raw" id="wfModeRaw">Raw</button>
+              <button type="button" class="tab-pill" data-wf-mode="overlay" id="wfModeOverlay">Overlay</button>
+            </div>
+            <select id="wfScaleSelect" aria-label="Amplitude scale" style="height:30px; font-size:12px; padding:0 6px; border:1px solid var(--border-strong); border-radius:6px; font-family:var(--mono);">
+              <option value="50">±50 µV</option>
+              <option value="100" selected>±100 µV</option>
+              <option value="250">±250 µV</option>
+              <option value="500">±500 µV</option>
+            </select>
+          </div>
+        </div>
+        <div class="viz-body">
+          <div id="wfUnavailableNote" class="inline-note" style="display:none;">
+            Waveform preview is only available for live analyzed scans - upload the raw recording to inspect traces.
+          </div>
+          <div id="wfActiveWrap" style="display:none;">
+            <div class="wf-canvas-wrap">
+              <canvas class="wf-canvas" id="wfCanvas"></canvas>
+            </div>
+            <div class="wf-pager">
+              <button type="button" class="btn btn-sm" id="wfPrevBtn">Previous</button>
+              <input type="range" id="wfScrubber" min="0" max="0" value="0" step="10" style="flex:1; min-width:140px;" />
+              <button type="button" class="btn btn-sm" id="wfNextBtn">Next</button>
+              <span class="pill pill-mono" id="wfTimeReadout">0.0 s – 10.0 s</span>
+            </div>
+            <div class="wf-ch-bar">
+              <button type="button" class="btn btn-sm" id="wfPresetAll">All</button>
+              <button type="button" class="btn btn-sm" id="wfPresetCore">Core 10-20</button>
+              <button type="button" class="btn btn-sm" id="wfPresetFP">Frontal/Posterior</button>
+              <span id="wfChannelChecks" style="display:flex; flex-wrap:wrap; gap:6px 10px;"></span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Phase 3: Standalone Signal Quality & Pipeline Provenance Panel -->
+      <details class="card viz-card drawer" id="qcPanel" open>
+        <summary>
+          <span>Signal Quality &amp; Pipeline Recipe</span>
+          <span style="margin-left:auto; display:flex; gap:8px;">
+            <button type="button" class="btn btn-sm" id="downloadSinglePdfBtn">Download PDF Report</button>
+            <button type="button" class="btn btn-sm" id="downloadResultJsonBtn">Download result.json</button>
+          </span>
+        </summary>
+        <div class="viz-body">
+          <div class="qc-grid" id="qcGlobalGrid"></div>
+          <div class="table-wrap" style="max-height:280px; margin-bottom:12px;">
+            <table class="tl-table">
+              <thead>
+                <tr>
+                  <th>Channel</th>
+                  <th>Status</th>
+                  <th>Bad %</th>
+                  <th>Clean / Total Ep</th>
+                  <th>Std (µV)</th>
+                  <th>Max |µV|</th>
+                  <th>Flatline</th>
+                </tr>
+              </thead>
+              <tbody id="qcChannelBody"></tbody>
+            </table>
+          </div>
+          <div class="drawer-subhead" style="margin-top:8px;"><span>Pipeline Provenance Recipe</span></div>
+          <div class="prov-grid" id="provenanceGrid"></div>
+        </div>
+      </details>
+
       <!-- Collapsible Raw JSON & Processing Log Drawer -->
       <details class="card drawer" id="rawDrawer">
         <summary>
@@ -866,6 +1472,482 @@
         </div>
       </details>
     </main>
+    </div><!-- /singleView -->
+
+    <!-- Phase 2: Compare View -->
+    <section class="compare-view" id="compareView">
+      <div class="compare-notice">
+        <span>Compare (Post − Baseline) · Descriptive research prototype - not for clinical diagnosis.</span>
+        <span id="compareCommonBadge" class="pill pill-mono" style="background:#fff;">Awaiting scans</span>
+      </div>
+
+      <div class="card controls-card">
+        <div class="compare-inputs-grid">
+          <div class="compare-slot" id="baselineSlot">
+            <div class="compare-slot-head">
+              <span class="compare-slot-title">Baseline Scan</span>
+              <div style="display:flex; gap:6px; align-items:center;">
+                <select id="baselineCondition" aria-label="Baseline condition" style="height:30px; font-size:12px; padding:0 6px;">
+                  <option value="EC" selected>EC</option>
+                  <option value="EO">EO</option>
+                </select>
+                <button type="button" class="btn btn-sm" id="browseBaselineRawBtn">Upload File</button>
+                <button type="button" class="btn btn-sm" id="browseBaselineJsonBtn">Load JSON</button>
+              </div>
+            </div>
+            <input type="file" id="baselineRawInput" accept=".edf,.bdf,.nedf,.csv" hidden />
+            <input type="file" id="baselineJsonInput" accept=".json,application/json" hidden />
+            <div class="compare-slot-file" id="baselineSlotLabel">No baseline selected</div>
+          </div>
+
+          <div class="compare-slot" id="postSlot">
+            <div class="compare-slot-head">
+              <span class="compare-slot-title">Post Scan</span>
+              <div style="display:flex; gap:6px; align-items:center;">
+                <select id="postCondition" aria-label="Post condition" style="height:30px; font-size:12px; padding:0 6px;">
+                  <option value="EC" selected>EC</option>
+                  <option value="EO">EO</option>
+                </select>
+                <button type="button" class="btn btn-sm" id="browsePostRawBtn">Upload File</button>
+                <button type="button" class="btn btn-sm" id="browsePostJsonBtn">Load JSON</button>
+              </div>
+            </div>
+            <input type="file" id="postRawInput" accept=".edf,.bdf,.nedf,.csv" hidden />
+            <input type="file" id="postJsonInput" accept=".json,application/json" hidden />
+            <div class="compare-slot-file" id="postSlotLabel">No post scan selected</div>
+          </div>
+        </div>
+
+        <div class="compare-shared-row">
+          <div class="controls-actions">
+            <div class="field">
+              <label for="compareMinDuration">Min duration (s)</label>
+              <input type="number" id="compareMinDuration" value="120" min="60" step="10" />
+            </div>
+            <div class="field">
+              <label for="compareNotchMode">Notch mode</label>
+              <select id="compareNotchMode">
+                <option value="auto" selected>auto</option>
+                <option value="50">50 Hz</option>
+                <option value="60">60 Hz</option>
+                <option value="none">none</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="compareArtifactRepair">Artifact repair</label>
+              <select id="compareArtifactRepair">
+                <option value="none" selected>none</option>
+                <option value="ica">ica</option>
+                <option value="autoreject">autoreject</option>
+              </select>
+            </div>
+          </div>
+          <div style="display:flex; gap:8px; align-items:center;">
+            <button type="button" class="btn btn-primary" id="runCompareBtn" disabled>Run Comparison</button>
+            <button type="button" class="btn" id="downloadComparePdfBtn" disabled>Download PDF Report</button>
+            <button type="button" class="btn" id="downloadCompareJsonBtn" disabled>Download compare_result.json</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="banner banner-error" id="compareErrorBanner" role="alert">
+        <div id="compareErrorText"></div>
+        <button type="button" class="btn btn-sm" id="dismissCompareErrorBtn">Dismiss</button>
+      </div>
+      <div class="banner banner-warn" id="compareWarnBanner">
+        <div id="compareWarnText"></div>
+      </div>
+
+      <div id="compareResults" style="display:none;">
+        <section class="card" style="margin-bottom:18px;">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">3-Panel Topographic Comparison</h2>
+              <p class="panel-subtitle" id="compareTopoSubtitle">Baseline, Post, and Difference (Δ = Post − Baseline) on intersecting channels only</p>
+            </div>
+            <div style="display:flex; flex-wrap:wrap; align-items:center; gap:10px;">
+              <div class="tab-group">
+                <button type="button" class="tab-pill active" id="cmpTabAlpha">Relative Alpha (8–13 Hz)</button>
+                <button type="button" class="tab-pill" id="cmpTabTheta">Relative Theta (4–8 Hz)</button>
+                <button type="button" class="tab-pill" disabled title="Requires loaded normative reference (n >= 10)">Alpha Z-Score</button>
+                <button type="button" class="tab-pill" disabled title="Requires loaded normative reference (n >= 10)">Theta Z-Score</button>
+              </div>
+              <label style="font-size:12px; color:var(--text-secondary); display:inline-flex; align-items:center; gap:5px; cursor:pointer;">
+                <input type="checkbox" id="toggleAutoScaleDelta" /> Auto-scale delta
+              </label>
+              <span class="autoscale-badge" id="autoScaleBadge">Auto-scaled - do not compare colors across comparisons</span>
+            </div>
+          </div>
+
+          <div class="compare-topo-grid">
+            <div class="compare-panel">
+              <div class="compare-panel-title">Baseline</div>
+              <div class="compare-panel-sub" id="cmpBaseSub">—</div>
+              <div class="compare-stage">
+                <canvas id="cmpBaseCanvas" width="240" height="240"></canvas>
+                <svg id="cmpBaseSvg" viewBox="0 0 240 240"></svg>
+              </div>
+              <div class="compare-cb-row">
+                <span id="cmpBaseMin">0.00</span>
+                <canvas class="compare-cb" id="cmpBaseCb" width="140" height="11"></canvas>
+                <span id="cmpBaseMax">0.80</span>
+              </div>
+            </div>
+
+            <div class="compare-panel">
+              <div class="compare-panel-title">Post</div>
+              <div class="compare-panel-sub" id="cmpPostSub">—</div>
+              <div class="compare-stage">
+                <canvas id="cmpPostCanvas" width="240" height="240"></canvas>
+                <svg id="cmpPostSvg" viewBox="0 0 240 240"></svg>
+              </div>
+              <div class="compare-cb-row">
+                <span id="cmpPostMin">0.00</span>
+                <canvas class="compare-cb" id="cmpPostCb" width="140" height="11"></canvas>
+                <span id="cmpPostMax">0.80</span>
+              </div>
+            </div>
+
+            <div class="compare-panel">
+              <div class="compare-panel-title">Difference (Post − Baseline)</div>
+              <div class="compare-panel-sub" id="cmpDeltaSub">—</div>
+              <div class="compare-stage">
+                <canvas id="cmpDeltaCanvas" width="240" height="240"></canvas>
+                <svg id="cmpDeltaSvg" viewBox="0 0 240 240"></svg>
+              </div>
+              <div class="compare-cb-row">
+                <span id="cmpDeltaMin">-0.30</span>
+                <canvas class="compare-cb" id="cmpDeltaCb" width="140" height="11"></canvas>
+                <span id="cmpDeltaMax">+0.30</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="card" style="margin-bottom:18px;">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">Biomarker Deltas (Post − Baseline)</h2>
+              <p class="panel-subtitle">Descriptive within-subject changes; pct_change is n/a near zero or across FAA sign flips</p>
+            </div>
+          </div>
+          <div class="delta-cards-grid" id="deltaCardsGrid"></div>
+        </section>
+
+        <!-- Phase 3: Compare Mode Overlaid PSD (Baseline dashed vs Post solid) -->
+        <section class="card viz-card" id="cmpPsdCard">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">Compare Overlaid PSD (1–40 Hz)</h2>
+              <p class="panel-subtitle">Baseline (dashed) vs Post (solid) on the shared interpolated frequency grid</p>
+            </div>
+            <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
+              <select id="cmpPsdChannelSelect" aria-label="PSD channel" style="height:30px; font-size:12px; padding:0 8px; border:1px solid var(--border-strong); border-radius:6px; font-family:var(--mono);"></select>
+              <div class="tab-group">
+                <button type="button" class="tab-pill active" id="cmpPsdUnitLinear">Linear (µV²/Hz)</button>
+                <button type="button" class="tab-pill" id="cmpPsdUnitDb">dB</button>
+              </div>
+            </div>
+          </div>
+          <div class="viz-body">
+            <div id="cmpPsdNotice" class="inline-note" style="display:none;">
+              PSD overlay arrays are missing from one or both recordings (load v0.5.0+ result.json or re-analyze raw files).
+            </div>
+            <div class="psd-canvas-wrap" id="cmpPsdCanvasWrap">
+              <div style="display:flex; gap:14px; font-size:11px; color:var(--text-muted); margin-bottom:6px; align-items:center;">
+                <span><span style="display:inline-block; width:18px; border-top:2px dashed #475569; vertical-align:middle; margin-right:5px;"></span>Baseline</span>
+                <span><span style="display:inline-block; width:18px; border-top:2px solid #0f766e; vertical-align:middle; margin-right:5px;"></span>Post</span>
+              </div>
+              <canvas class="psd-canvas" id="cmpPsdCanvas"></canvas>
+            </div>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <!-- Multi-Visit Patient Timeline View -->
+    <datalist id="tlPatientDatalist"></datalist>
+    <section class="timeline-view" id="timelineView">
+      <div class="compare-notice">
+        <span>Multi-Visit Patient Timeline · Descriptive research prototype - not for clinical diagnosis.</span>
+        <span class="pill pill-mono" id="tlVisitCountBadge" style="background:#fff;">0 visits</span>
+      </div>
+
+      <!-- Patient Selector / Creator -->
+      <div class="card controls-card">
+        <div class="tl-row" style="justify-content:space-between;">
+          <div class="tl-row">
+            <div class="field">
+              <label for="tlPatientSelect">Select Patient</label>
+              <select id="tlPatientSelect" style="min-width:170px;">
+                <option value="">— Choose patient —</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="tlNewPatientId">New De-identified ID</label>
+              <input type="text" id="tlNewPatientId" placeholder="e.g., ANV-001" style="width:160px;" />
+            </div>
+            <button type="button" class="btn btn-primary" id="tlCreatePatientBtn">Create / Open</button>
+          </div>
+          <div class="tl-row">
+            <button type="button" class="btn btn-sm" id="tlDownloadPdfBtn" disabled>Download PDF Report</button>
+            <button type="button" class="btn btn-sm" id="tlExportCsvBtn" disabled>Export CSV</button>
+          </div>
+        </div>
+        <div class="tl-hint">Use de-identified IDs only (e.g., ANV-001) - prototype local storage. Do not enter names, DOB, email, or phone numbers.</div>
+      </div>
+
+      <div class="banner banner-error" id="tlErrorBanner" role="alert">
+        <div id="tlErrorText"></div>
+        <button type="button" class="btn btn-sm" id="dismissTlErrorBtn">Dismiss</button>
+      </div>
+
+      <div id="tlPatientBody" style="display:none;">
+        <!-- Add Visit Form -->
+        <div class="card controls-card">
+          <div class="panel-title" style="margin-bottom:10px;">Add Visit to Timeline</div>
+          <div class="tl-row">
+            <div class="field">
+              <label for="tlVisitFile">Raw EEG or result.json</label>
+              <input type="file" id="tlVisitFile" accept=".edf,.bdf,.nedf,.csv,.json,application/json" style="height:auto; padding:6px;" />
+            </div>
+            <div class="field">
+              <label for="tlVisitIndex">Index (optional)</label>
+              <input type="number" id="tlVisitIndex" placeholder="auto" min="0" step="1" style="width:82px;" />
+            </div>
+            <div class="field">
+              <label for="tlVisitLabel">Label</label>
+              <input type="text" id="tlVisitLabel" placeholder="Follow-up" style="width:140px;" />
+            </div>
+            <div class="field">
+              <label for="tlRecordedAt">Date</label>
+              <input type="date" id="tlRecordedAt" style="width:140px;" />
+            </div>
+            <div class="field">
+              <label for="tlVisitCondition">Condition</label>
+              <select id="tlVisitCondition">
+                <option value="EC" selected>EC</option>
+                <option value="EO">EO</option>
+                <option value="task">task</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="tlMinDur">Min dur (s)</label>
+              <input type="number" id="tlMinDur" value="120" min="60" step="10" style="width:84px;" />
+            </div>
+            <button type="button" class="btn btn-primary" id="tlAddVisitBtn">Save Visit</button>
+          </div>
+        </div>
+
+        <!-- Filters & Quick Pairwise Compare -->
+        <div class="card controls-card">
+          <div class="tl-row" style="justify-content:space-between;">
+            <div class="tl-row">
+              <div class="field">
+                <label for="tlFilterCond">Condition filter</label>
+                <select id="tlFilterCond">
+                  <option value="all" selected>All</option>
+                  <option value="EC">EC</option>
+                  <option value="EO">EO</option>
+                  <option value="task">task</option>
+                </select>
+              </div>
+              <label style="font-size:12.5px; color:var(--text-secondary); display:inline-flex; align-items:center; gap:5px; cursor:pointer; padding-bottom:8px;">
+                <input type="checkbox" id="tlHideLowQc" /> Hide low-QC visits
+              </label>
+              <label style="font-size:12.5px; color:var(--text-secondary); display:inline-flex; align-items:center; gap:5px; cursor:pointer; padding-bottom:8px;">
+                <input type="checkbox" id="tlHighlightDrift" checked /> Highlight protocol mismatches
+              </label>
+            </div>
+            <div class="tl-row">
+              <div class="field">
+                <label for="tlPairA">Visit A</label>
+                <select id="tlPairA" style="min-width:130px;"></select>
+              </div>
+              <div class="field">
+                <label for="tlPairB">Visit B</label>
+                <select id="tlPairB" style="min-width:130px;"></select>
+              </div>
+              <button type="button" class="btn btn-sm" id="tlComparePairBtn">Compare A vs B</button>
+              <button type="button" class="btn btn-sm" id="tlBaseVsLatestBtn">Baseline vs Latest</button>
+              <button type="button" class="btn btn-sm" id="tlPrevVsLatestBtn">Previous vs Latest</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Trend Charts -->
+        <section class="card" style="margin-bottom:18px;">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">Longitudinal Biomarker Trends</h2>
+              <p class="panel-subtitle">Each visit plotted independently from its own valid channels (dashed segments indicate condition or pipeline drift; amber hollow markers indicate QC/protocol flags)</p>
+            </div>
+          </div>
+          <div class="trend-grid" id="tlTrendGrid"></div>
+        </section>
+
+        <!-- Topomap Scrubber -->
+        <section class="card" style="margin-bottom:18px;">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">Topomap Scrubber</h2>
+              <p class="panel-subtitle">Fixed locked scales (Alpha 0.00–0.80, Theta 0.00–0.50) for honest comparison across visits</p>
+            </div>
+            <div class="tab-group">
+              <button type="button" class="tab-pill active" id="tlScrubAlpha">Relative Alpha (8–13 Hz)</button>
+              <button type="button" class="tab-pill" id="tlScrubTheta">Relative Theta (4–8 Hz)</button>
+              <button type="button" class="tab-pill" disabled title="Requires loaded normative reference (n >= 10)">Alpha Z-Score</button>
+              <button type="button" class="tab-pill" disabled title="Requires loaded normative reference (n >= 10)">Theta Z-Score</button>
+            </div>
+          </div>
+          <div class="scrubber-grid">
+            <div class="compare-panel">
+              <div class="compare-stage">
+                <canvas id="tlScrubCanvas" width="240" height="240"></canvas>
+                <svg id="tlScrubSvg" viewBox="0 0 240 240"></svg>
+              </div>
+              <div class="compare-cb-row">
+                <span id="tlScrubMin">0.00</span>
+                <canvas class="compare-cb" id="tlScrubCb" width="140" height="11"></canvas>
+                <span id="tlScrubMax">0.80</span>
+              </div>
+            </div>
+            <div class="scrubber-meta">
+              <div style="display:flex; align-items:center; justify-content:space-between; gap:10px;">
+                <strong id="tlScrubTitle" style="font-size:15px;">—</strong>
+                <span class="pill pill-mono" id="tlScrubPos">0 / 0</span>
+              </div>
+              <input type="range" id="tlScrubSlider" min="0" max="0" value="0" style="width:100%;" />
+              <div id="tlScrubDetails" style="font-family:var(--mono); font-size:12.5px; color:var(--text-secondary);"></div>
+              <div id="tlScrubFlags"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Visits Table -->
+        <section class="card" style="margin-bottom:18px;">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">Visits Table</h2>
+              <p class="panel-subtitle">Sorted chronologically by recorded date, then numerically by visit index</p>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="tl-table">
+              <thead>
+                <tr>
+                  <th>Idx</th>
+                  <th>Label</th>
+                  <th>Date</th>
+                  <th>Cond</th>
+                  <th>Ch</th>
+                  <th>Clean Ep</th>
+                  <th>CAR</th>
+                  <th>Pipeline</th>
+                  <th>Flags</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="tlTableBody"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <!-- Phase 4: Batch Processing View -->
+    <section class="batch-view" id="batchView">
+      <div class="compare-notice">
+        <span>Batch Processing · Descriptive research prototype - not for clinical diagnosis.</span>
+        <span class="pill pill-mono" id="batchFileCountBadge" style="background:#fff;">0 files selected</span>
+      </div>
+
+      <div class="card controls-card">
+        <div class="tl-row" style="justify-content:space-between; flex-wrap:wrap; gap:12px; margin-bottom:12px;">
+          <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+            <input type="file" id="batchFilesInput" accept=".edf,.bdf,.nedf,.csv" multiple hidden />
+            <input type="file" id="batchFolderInput" webkitdirectory multiple hidden />
+            <button type="button" class="btn" id="batchPickFilesBtn">Select Files</button>
+            <button type="button" class="btn" id="batchPickFolderBtn">Select Folder</button>
+            <span id="batchFileSummary" style="font-size:12.5px; color:var(--text-muted);">No recordings queued</span>
+          </div>
+          <div style="display:flex; gap:8px; align-items:center;">
+            <button type="button" class="btn btn-primary" id="runBatchBtn" disabled>Run Batch</button>
+            <button type="button" class="btn" id="downloadBatchCsvBtn" disabled>Download Summary CSV</button>
+          </div>
+        </div>
+        <div class="controls-actions">
+          <div class="field">
+            <label for="batchCondition">Condition</label>
+            <select id="batchCondition">
+              <option value="EC" selected>EC</option>
+              <option value="EO">EO</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="batchMinDuration">Min duration (s)</label>
+            <input type="number" id="batchMinDuration" value="120" min="60" step="10" />
+          </div>
+          <div class="field">
+            <label for="batchNotchMode">Notch mode</label>
+            <select id="batchNotchMode">
+              <option value="auto" selected>auto</option>
+              <option value="50">50 Hz</option>
+              <option value="60">60 Hz</option>
+              <option value="none">none</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="batchArtifactRepair">Artifact repair</label>
+            <select id="batchArtifactRepair">
+              <option value="none" selected>none</option>
+              <option value="ica">ica</option>
+              <option value="autoreject">autoreject</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="banner banner-error" id="batchErrorBanner" role="alert">
+        <div id="batchErrorText"></div>
+        <button type="button" class="btn btn-sm" id="dismissBatchErrorBtn">Dismiss</button>
+      </div>
+
+      <div id="batchResults" style="display:none;">
+        <div class="batch-kpi-strip">
+          <div class="batch-kpi"><div class="kpi-label">Total</div><div class="kpi-val" id="batchKpiTotal">0</div></div>
+          <div class="batch-kpi ok"><div class="kpi-label">Succeeded</div><div class="kpi-val" id="batchKpiOk">0</div></div>
+          <div class="batch-kpi bad"><div class="kpi-label">Failed</div><div class="kpi-val" id="batchKpiFail">0</div></div>
+        </div>
+        <section class="card">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">Batch Summary</h2>
+              <p class="panel-subtitle">Strict per-file error isolation · invalid recordings are flagged without aborting remaining files</p>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="tl-table">
+              <thead>
+                <tr>
+                  <th>Filename</th>
+                  <th>Status</th>
+                  <th>Error Code</th>
+                  <th>Ch</th>
+                  <th>Clean Ep</th>
+                  <th>Alpha</th>
+                  <th>TAR</th>
+                  <th>FAA</th>
+                  <th>PAF</th>
+                  <th>Warnings</th>
+                </tr>
+              </thead>
+              <tbody id="batchTableBody"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    </section>
 
     <!-- Mandatory Footer Disclaimer -->
     <footer class="footer-disclaimer" id="footerDisclaimer">
@@ -966,15 +2048,22 @@
       const el = (id) => document.getElementById(id);
 
       // Colormaps
-      // Smooth sequential turbo-inspired perceptual ramp (dark teal/blue -> cyan -> amber -> warm coral)
-      const SEQ_STOPS = [
-        [0.00, [30,  58, 138]],
-        [0.25, [14, 116, 144]],
-        [0.50, [34, 197,  94]],
-        [0.75, [245, 158, 11]],
-        [1.00, [220,  38, 38]],
+      // Dedicated sequential palettes per band + diverging blue-white-red centered at 0.00
+      const ALPHA_STOPS = [
+        [0.00, [255, 247, 230]], // #fff7e6
+        [0.25, [254, 217, 118]], // #fed976
+        [0.50, [253, 141,  60]], // #fd8d3c
+        [0.75, [227,  26,  28]], // #e31a1c
+        [1.00, [128,   0,  38]], // #800026
       ];
-      // Diverging blue -> crisp off-white -> red centered at 0
+      const THETA_STOPS = [
+        [0.00, [240, 249, 232]], // #f0f9e8
+        [0.25, [186, 228, 188]], // #bae4bc
+        [0.50, [123, 204, 196]], // #7bccc4
+        [0.75, [ 43, 140, 190]], // #2b8cbe
+        [1.00, [  8,  64, 129]], // #084081
+      ];
+      const SEQ_STOPS = ALPHA_STOPS;
       const DIV_STOPS = [
         [0.00, [29,  78, 216]],
         [0.25, [96, 165, 250]],
@@ -983,9 +2072,18 @@
         [1.00, [185,  28, 28]],
       ];
 
-      function sampleColormap(t, signed) {
+      function paletteForMetric(metricKey, signed) {
+        if (signed || metricKey === "diverging") return "diverging";
+        if (metricKey === "rel_theta" || metricKey === "relative_theta" || metricKey === "theta") return "theta";
+        return "alpha";
+      }
+
+      function sampleColormap(t, modeOrSigned) {
         const clamped = Math.max(0, Math.min(1, t));
-        const stops = signed ? DIV_STOPS : SEQ_STOPS;
+        let stops = ALPHA_STOPS;
+        if (modeOrSigned === true || modeOrSigned === "diverging") stops = DIV_STOPS;
+        else if (modeOrSigned === "theta") stops = THETA_STOPS;
+        else if (modeOrSigned === "alpha" || modeOrSigned === false) stops = ALPHA_STOPS;
         for (let i = 0; i < stops.length - 1; i++) {
           const [t0, c0] = stops[i];
           const [t1, c1] = stops[i + 1];
@@ -999,6 +2097,15 @@
           }
         }
         return stops[stops.length - 1][1];
+      }
+
+      function clampGridValues(grid, inside, minV, maxV) {
+        for (let idx = 0; idx < grid.length; idx++) {
+          if (inside[idx]) {
+            const v = grid[idx];
+            grid[idx] = v < minV ? minV : (v > maxV ? maxV : v);
+          }
+        }
       }
 
       // Thin-Plate Spline (TPS) interpolation: f(x, y) = a0 + a1*x + a2*y + sum_i w_i * phi(||p - p_i||)
@@ -1160,13 +2267,13 @@
         return { label: pretty, unit: hasNeg ? "signed score" : "value", signed: hasNeg };
       }
 
-      function renderColorbar(minV, maxV, signed, unit, decimals = 3) {
+      function renderColorbar(minV, maxV, paletteMode, unit, decimals = 3) {
         const canvas = el("colorbarCanvas");
         const ctx = canvas.getContext("2d");
         const img = ctx.createImageData(canvas.width, canvas.height);
         for (let y = 0; y < canvas.height; y++) {
           const t = 1 - y / (canvas.height - 1);
-          const [r, g, b] = sampleColormap(t, signed);
+          const [r, g, b] = sampleColormap(t, paletteMode);
           for (let x = 0; x < canvas.width; x++) {
             const idx = (y * canvas.width + x) * 4;
             img.data[idx] = r;
@@ -1245,23 +2352,26 @@
           if (p.val > rawMax) rawMax = p.val;
         }
 
+        const autoScaleSingle = el("toggleSingleAutoScale").checked;
+        const paletteMode = paletteForMetric(metricKey, meta.signed);
+        el("singleAutoScaleBadge").classList.toggle("show", autoScaleSingle && !meta.signed);
+
         let minV = rawMin;
         let maxV = rawMax;
-        if (meta.fixedRange) {
+        let decimals = meta.decimals ?? 3;
+        if (meta.fixedRange && !autoScaleSingle) {
           [minV, maxV] = meta.fixedRange;
-          for (let idx = 0; idx < grid.length; idx++) {
-            if (inside[idx]) {
-              grid[idx] = Math.max(minV, Math.min(maxV, grid[idx]));
-            }
-          }
         } else if (meta.signed) {
           const absMax = Math.max(Math.abs(rawMin), Math.abs(rawMax), 0.1);
           minV = -absMax;
           maxV = absMax;
-        } else if (Math.abs(maxV - minV) < 1e-6) {
-          minV -= 0.05;
-          maxV += 0.05;
+        } else {
+          // Auto-scale relative power: keep min clamped >= 0.00
+          minV = Math.max(0.0, Math.min(...points.map((p) => p.val)));
+          maxV = Math.max(minV + 0.02, ...points.map((p) => p.val));
+          decimals = 2;
         }
+        clampGridValues(grid, inside, minV, maxV);
 
         const ctx = canvas.getContext("2d");
         ctx.clearRect(0, 0, W, H);
@@ -1281,7 +2391,7 @@
             const dist = Math.sqrt(dx * dx + dy * dy);
             const alpha = dist <= 0.99 ? 255 : Math.max(0, Math.round((1.005 - dist) / 0.015 * 255));
             const t = (grid[idx] - minV) / span;
-            const [r, g, b] = sampleColormap(t, meta.signed);
+            const [r, g, b] = sampleColormap(t, paletteMode);
             img.data[out] = r;
             img.data[out + 1] = g;
             img.data[out + 2] = b;
@@ -1294,7 +2404,7 @@
         const showContours = el("toggleContours").checked;
         const showLabels = el("toggleLabels").checked;
 
-        renderColorbar(minV, maxV, meta.signed, meta.unit, meta.decimals ?? 3);
+        renderColorbar(minV, maxV, paletteMode, meta.unit, decimals);
 
         // Build SVG overlay (head outline, nose, ears, contour paths, electrode markers)
         const svg = el("topoOverlay");
@@ -1647,6 +2757,11 @@
         renderBiomarkers(result);
         renderMetadata(result, envelope);
 
+        // Phase 3: PSD, Waveform Preview & QC/Provenance Panel
+        initSinglePsd(result);
+        initWaveformViewer(envelope);
+        renderQcAndProvenance(result);
+
         // Processing log & raw JSON
         const logList = el("processingLogList");
         logList.innerHTML = "";
@@ -1897,6 +3012,1848 @@
         .catch(() => {
           el("versionPill").textContent = "offline viewer";
         });
+
+      // Phase 2: Within-Subject Comparison (Post - Baseline)
+      const cmpState = {
+        baselineFile: null,
+        postFile: null,
+        baselineJson: null,
+        postJson: null,
+        baselineLabel: null,
+        postLabel: null,
+        activeBand: "rel_alpha",
+        payload: null, // { comparison, baseline, post, elapsed_ms }
+      };
+
+      const CMP_FIXED_SCALES = {
+        rel_alpha: [0.0, 0.8],
+        rel_theta: [0.0, 0.5],
+      };
+      const CMP_DELTA_SCALES = {
+        rel_alpha: 0.30,
+        rel_theta: 0.25,
+      };
+
+      function switchMode(mode) {
+        const isSingle = mode === "single";
+        const isCompare = mode === "compare";
+        const isTimeline = mode === "timeline";
+        const isBatch = mode === "batch";
+        el("modeSingleBtn").classList.toggle("active", isSingle);
+        el("modeCompareBtn").classList.toggle("active", isCompare);
+        el("modeTimelineBtn").classList.toggle("active", isTimeline);
+        el("modeBatchBtn").classList.toggle("active", isBatch);
+        el("modeSingleBtn").setAttribute("aria-selected", String(isSingle));
+        el("modeCompareBtn").setAttribute("aria-selected", String(isCompare));
+        el("modeTimelineBtn").setAttribute("aria-selected", String(isTimeline));
+        el("modeBatchBtn").setAttribute("aria-selected", String(isBatch));
+        el("singleView").classList.toggle("hidden", !isSingle);
+        el("compareView").classList.toggle("show", isCompare);
+        el("timelineView").classList.toggle("show", isTimeline);
+        el("batchView").classList.toggle("show", isBatch);
+        if (isTimeline) refreshTlPatients();
+      }
+
+      function updateCompareButton() {
+        const hasBase = Boolean(cmpState.baselineFile || cmpState.baselineJson);
+        const hasPost = Boolean(cmpState.postFile || cmpState.postJson);
+        el("runCompareBtn").disabled = !(hasBase && hasPost);
+      }
+
+      function clearCompareError() {
+        el("compareErrorBanner").classList.remove("show");
+        el("baselineSlot").classList.remove("slot-error");
+        el("postSlot").classList.remove("slot-error");
+      }
+
+      function showCompareError(errInfo, target) {
+        clearCompareError();
+        if (target === "baseline") el("baselineSlot").classList.add("slot-error");
+        if (target === "post") el("postSlot").classList.add("slot-error");
+
+        const container = el("compareErrorText");
+        container.innerHTML = "";
+        const prefix = target ? `${target.toUpperCase()} — ` : "";
+        if (errInfo && typeof errInfo === "object" && (errInfo.error_code || errInfo.title || errInfo.message)) {
+          const head = document.createElement("div");
+          head.style.fontWeight = "700";
+          head.textContent = `${prefix}${errInfo.error_code ? "[" + errInfo.error_code + "] " : ""}${errInfo.title || "Comparison Error"}`;
+          container.appendChild(head);
+          if (errInfo.message) {
+            const msg = document.createElement("div");
+            msg.style.marginTop = "4px";
+            msg.textContent = errInfo.message;
+            container.appendChild(msg);
+          }
+          if (errInfo.suggested_action) {
+            const act = document.createElement("div");
+            act.style.marginTop = "6px";
+            act.style.fontSize = "12.5px";
+            act.textContent = `Suggested action: ${errInfo.suggested_action}`;
+            container.appendChild(act);
+          }
+        } else {
+          container.textContent = `${prefix}${String(errInfo || "Comparison failed.")}`;
+        }
+        el("compareErrorBanner").classList.add("show");
+      }
+
+      function drawHorizColorbar(canvasId, modeOrSigned) {
+        const cb = el(canvasId);
+        const ctx = cb.getContext("2d");
+        const img = ctx.createImageData(cb.width, cb.height);
+        for (let x = 0; x < cb.width; x++) {
+          const t = x / (cb.width - 1);
+          const [r, g, b] = sampleColormap(t, modeOrSigned);
+          for (let y = 0; y < cb.height; y++) {
+            const i = (y * cb.width + x) * 4;
+            img.data[i] = r;
+            img.data[i + 1] = g;
+            img.data[i + 2] = b;
+            img.data[i + 3] = 255;
+          }
+        }
+        ctx.putImageData(img, 0, 0);
+      }
+
+      function drawMiniTopomap(canvasId, svgId, valuesByCh, minV, maxV, modeOrSigned) {
+        const canvas = el(canvasId);
+        const svg = el(svgId);
+        const ctx = canvas.getContext("2d");
+        const W = canvas.width, H = canvas.height;
+        const cx = W / 2, cy = H / 2 + 5, headR = 92;
+        ctx.clearRect(0, 0, W, H);
+        svg.innerHTML = "";
+
+        const points = [];
+        for (const [ch, val] of Object.entries(valuesByCh || {})) {
+          const c = ELECTRODE_COORDS[ch];
+          if (c && typeof val === "number" && Number.isFinite(val)) {
+            points.push({ ch, x: c.x, y: c.y, val });
+          }
+        }
+        if (points.length < 3) {
+          ctx.fillStyle = "#64748b";
+          ctx.font = "12px sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText("Insufficient common channels", cx, cy);
+          return;
+        }
+
+        const tps = fitTPS(points);
+        const img = ctx.createImageData(W, H);
+        const span = maxV - minV || 1;
+        for (let py = 0; py < H; py++) {
+          const ny = (py - cy) / headR;
+          for (let px = 0; px < W; px++) {
+            const nx = (px - cx) / headR;
+            const dist = Math.sqrt(nx * nx + ny * ny);
+            const out = (py * W + px) * 4;
+            if (dist > 1.005) {
+              img.data[out + 3] = 0;
+              continue;
+            }
+            const clamped = Math.max(minV, Math.min(maxV, tps.eval(nx, ny)));
+            const [r, g, b] = sampleColormap((clamped - minV) / span, modeOrSigned);
+            img.data[out] = r;
+            img.data[out + 1] = g;
+            img.data[out + 2] = b;
+            img.data[out + 3] = dist <= 0.985 ? 255 : Math.max(0, Math.round(((1.005 - dist) / 0.02) * 255));
+          }
+        }
+        ctx.putImageData(img, 0, 0);
+
+        const ns = "http://www.w3.org/2000/svg";
+        const mk = (tag, attrs) => {
+          const n = document.createElementNS(ns, tag);
+          for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
+          return n;
+        };
+        svg.appendChild(mk("path", {
+          d: `M ${cx - 12} ${cy - headR + 2} L ${cx} ${cy - headR - 14} L ${cx + 12} ${cy - headR + 2}`,
+          fill: "#f8fafc", stroke: "#334155", "stroke-width": "1.8", "stroke-linejoin": "round",
+        }));
+        svg.appendChild(mk("circle", { cx, cy, r: headR, fill: "none", stroke: "#1e293b", "stroke-width": "1.9" }));
+        for (const p of points) {
+          const ex = cx + p.x * headR;
+          const ey = cy + p.y * headR;
+          svg.appendChild(mk("circle", { cx: ex, cy: ey, r: 2.8, fill: "#fff", stroke: "#0f172a", "stroke-width": "1.2" }));
+          const lbl = mk("text", {
+            x: ex, y: ey - 5, "text-anchor": "middle", "font-size": "8.5", "font-weight": "700",
+            "font-family": "ui-monospace, Menlo, Consolas, monospace",
+            fill: "#0f172a", stroke: "rgba(255,255,255,0.85)", "stroke-width": "2.2", "paint-order": "stroke",
+          });
+          lbl.textContent = p.ch;
+          svg.appendChild(lbl);
+        }
+      }
+
+      function renderCompareMaps() {
+        if (!cmpState.payload) return;
+        const cmp = cmpState.payload.comparison;
+        const band = cmpState.activeBand;
+        const [fixMin, fixMax] = CMP_FIXED_SCALES[band];
+        const common = cmp.common_channels || [];
+
+        const baseVals = {};
+        const postVals = {};
+        const deltaVals = {};
+        let maxAbsDelta = 0.05;
+
+        for (const ch of common) {
+          const b = cmp.map_values?.baseline?.[ch]?.[band];
+          const p = cmp.map_values?.post?.[ch]?.[band];
+          const d = cmp.map_values?.delta?.[ch]?.[band];
+          if (typeof b === "number") baseVals[ch] = b;
+          if (typeof p === "number") postVals[ch] = p;
+          if (typeof d === "number") {
+            deltaVals[ch] = d;
+            if (Math.abs(d) > maxAbsDelta) maxAbsDelta = Math.abs(d);
+          }
+        }
+
+        const autoScale = el("toggleAutoScaleDelta").checked;
+        const lim = autoScale ? maxAbsDelta : (cmp.delta_limits?.[band] ?? CMP_DELTA_SCALES[band]);
+        el("autoScaleBadge").classList.toggle("show", autoScale);
+
+        const pal = paletteForMetric(band, false);
+        drawMiniTopomap("cmpBaseCanvas", "cmpBaseSvg", baseVals, fixMin, fixMax, pal);
+        drawMiniTopomap("cmpPostCanvas", "cmpPostSvg", postVals, fixMin, fixMax, pal);
+        drawMiniTopomap("cmpDeltaCanvas", "cmpDeltaSvg", deltaVals, -lim, lim, "diverging");
+
+        drawHorizColorbar("cmpBaseCb", pal);
+        drawHorizColorbar("cmpPostCb", pal);
+        drawHorizColorbar("cmpDeltaCb", "diverging");
+
+        el("cmpBaseMin").textContent = fixMin.toFixed(2);
+        el("cmpBaseMax").textContent = fixMax.toFixed(2);
+        el("cmpPostMin").textContent = fixMin.toFixed(2);
+        el("cmpPostMax").textContent = fixMax.toFixed(2);
+        el("cmpDeltaMin").textContent = `-${lim.toFixed(2)}`;
+        el("cmpDeltaMax").textContent = `+${lim.toFixed(2)}`;
+
+        el("cmpBaseSub").textContent = `${Object.keys(baseVals).length}/19 channels · ${cmp.baseline_summary?.condition || ""}`;
+        el("cmpPostSub").textContent = `${Object.keys(postVals).length}/19 channels · ${cmp.post_summary?.condition || ""}`;
+        el("cmpDeltaSub").textContent = `${common.length}/19 common channels`;
+      }
+
+      function renderComparison(payload) {
+        cmpState.payload = payload;
+        const cmp = payload.comparison;
+        el("compareResults").style.display = "block";
+        el("downloadCompareJsonBtn").disabled = false;
+        el("downloadComparePdfBtn").disabled = false;
+        el("compareCommonBadge").textContent = `${(cmp.common_channels || []).length}/19 common channels`;
+
+        const warns = cmp.comparability_warnings || [];
+        if (warns.length) {
+          const box = el("compareWarnText");
+          box.innerHTML = `<div style="font-weight:700; margin-bottom:4px;">Comparability Warnings (${warns.length})</div>` +
+            `<ul style="margin:0; padding-left:18px;">` +
+            warns.map((w) => `<li>${w}</li>`).join("") +
+            `</ul>`;
+          el("compareWarnBanner").classList.add("show");
+        } else {
+          el("compareWarnBanner").classList.remove("show");
+        }
+
+        renderCompareMaps();
+
+        const grid = el("deltaCardsGrid");
+        grid.innerHTML = "";
+        for (const item of BIOMARKER_META) {
+          const entry = cmp.biomarkers?.[item.key];
+          if (!entry) continue;
+          const dec = item.key === "peak_alpha_frequency" ? 1 : 4;
+          const fmt = (v) => (v === null || v === undefined ? "N/A" : Number(v).toFixed(dec));
+          const deltaStr = entry.abs_delta === null || entry.abs_delta === undefined
+            ? "N/A"
+            : `${entry.abs_delta >= 0 ? "+" : ""}${Number(entry.abs_delta).toFixed(dec)}`;
+          const pctStr = entry.pct_change === null || entry.pct_change === undefined
+            ? "n/a"
+            : `${entry.pct_change >= 0 ? "+" : ""}${Number(entry.pct_change).toFixed(1)}%`;
+
+          const card = document.createElement("div");
+          card.className = "delta-card";
+          card.innerHTML = `
+            <div class="bio-name">${item.label}</div>
+            <div class="delta-pair">${fmt(entry.baseline)} → ${fmt(entry.post)} ${item.unit}</div>
+            <div class="delta-val-row">
+              <span class="delta-main">${deltaStr}</span>
+              <span class="delta-pct">(${pctStr})</span>
+            </div>
+            <div class="delta-dir">${entry.direction || ""}</div>
+          `;
+          grid.appendChild(card);
+        }
+        initComparePsd(payload);
+      }
+
+      async function executeCompare() {
+        clearCompareError();
+        const btn = el("runCompareBtn");
+        btn.disabled = true;
+        btn.textContent = "Comparing…";
+        try {
+          let resp;
+          if (cmpState.baselineJson && cmpState.postJson) {
+            resp = await fetch("/compare", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                baseline_json: cmpState.baselineJson,
+                post_json: cmpState.postJson,
+              }),
+            });
+          } else if (cmpState.baselineFile && cmpState.postFile) {
+            const form = new FormData();
+            form.append("baseline_file", cmpState.baselineFile);
+            form.append("post_file", cmpState.postFile);
+            form.append("baseline_condition", el("baselineCondition").value);
+            form.append("post_condition", el("postCondition").value);
+            form.append("min_duration_s", el("compareMinDuration").value || "120");
+            form.append("notch_mode", el("compareNotchMode").value || "auto");
+            form.append("artifact_repair", el("compareArtifactRepair").value || "none");
+            resp = await fetch("/compare", { method: "POST", body: form });
+          } else {
+            throw new Error("Load either two raw recordings OR two result.json files to compare.");
+          }
+
+          const payload = await resp.json().catch(() => ({}));
+          if (!resp.ok) {
+            showCompareError(payload, payload.target || null);
+            return;
+          }
+          renderComparison(payload);
+        } catch (err) {
+          showCompareError(err.message || "Comparison request failed.", null);
+        } finally {
+          btn.textContent = "Run Comparison";
+          updateCompareButton();
+        }
+      }
+
+      el("modeSingleBtn").addEventListener("click", () => switchMode("single"));
+      el("modeCompareBtn").addEventListener("click", () => switchMode("compare"));
+      el("modeTimelineBtn").addEventListener("click", () => switchMode("timeline"));
+      el("modeBatchBtn").addEventListener("click", () => switchMode("batch"));
+      el("dismissCompareErrorBtn").addEventListener("click", clearCompareError);
+
+      el("browseBaselineRawBtn").addEventListener("click", () => el("baselineRawInput").click());
+      el("browsePostRawBtn").addEventListener("click", () => el("postRawInput").click());
+      el("browseBaselineJsonBtn").addEventListener("click", () => el("baselineJsonInput").click());
+      el("browsePostJsonBtn").addEventListener("click", () => el("postJsonInput").click());
+
+      el("baselineRawInput").addEventListener("change", (e) => {
+        const f = e.target.files?.[0];
+        if (!f) return;
+        cmpState.baselineFile = f;
+        cmpState.baselineJson = null;
+        el("baselineSlotLabel").textContent = `File: ${f.name}`;
+        clearCompareError();
+        updateCompareButton();
+      });
+      el("postRawInput").addEventListener("change", (e) => {
+        const f = e.target.files?.[0];
+        if (!f) return;
+        cmpState.postFile = f;
+        cmpState.postJson = null;
+        el("postSlotLabel").textContent = `File: ${f.name}`;
+        clearCompareError();
+        updateCompareButton();
+      });
+
+      function bindCompareJsonLoader(inputId, slotKey, labelId, otherJsonKey) {
+        el(inputId).addEventListener("change", (e) => {
+          const f = e.target.files?.[0];
+          if (!f) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            try {
+              const parsed = JSON.parse(String(reader.result));
+              const resObj = parsed && parsed.result ? parsed.result : parsed;
+              cmpState[slotKey] = resObj;
+              cmpState[slotKey === "baselineJson" ? "baselineFile" : "postFile"] = null;
+              el(labelId).textContent = `JSON: ${f.name}`;
+              clearCompareError();
+              updateCompareButton();
+            } catch (err) {
+              showCompareError(err.message || "Invalid JSON file.", slotKey === "baselineJson" ? "baseline" : "post");
+            }
+          };
+          reader.readAsText(f);
+          e.target.value = "";
+        });
+      }
+      bindCompareJsonLoader("baselineJsonInput", "baselineJson", "baselineSlotLabel");
+      bindCompareJsonLoader("postJsonInput", "postJson", "postSlotLabel");
+
+      el("useAsBaselineBtn").addEventListener("click", () => {
+        if (!state.currentEnvelope?.result) return;
+        cmpState.baselineJson = state.currentEnvelope.result;
+        cmpState.baselineFile = null;
+        el("baselineSlotLabel").textContent = `From Single Scan: ${state.currentEnvelope.filename || "scan"}`;
+        switchMode("compare");
+        updateCompareButton();
+      });
+      el("useAsPostBtn").addEventListener("click", () => {
+        if (!state.currentEnvelope?.result) return;
+        cmpState.postJson = state.currentEnvelope.result;
+        cmpState.postFile = null;
+        el("postSlotLabel").textContent = `From Single Scan: ${state.currentEnvelope.filename || "scan"}`;
+        switchMode("compare");
+        updateCompareButton();
+      });
+
+      el("runCompareBtn").addEventListener("click", executeCompare);
+      el("cmpTabAlpha").addEventListener("click", () => {
+        cmpState.activeBand = "rel_alpha";
+        el("cmpTabAlpha").classList.add("active");
+        el("cmpTabTheta").classList.remove("active");
+        renderCompareMaps();
+      });
+      el("cmpTabTheta").addEventListener("click", () => {
+        cmpState.activeBand = "rel_theta";
+        el("cmpTabTheta").classList.add("active");
+        el("cmpTabAlpha").classList.remove("active");
+        renderCompareMaps();
+      });
+      el("toggleAutoScaleDelta").addEventListener("change", renderCompareMaps);
+      el("downloadCompareJsonBtn").addEventListener("click", () => {
+        if (!cmpState.payload) return;
+        const blob = new Blob([JSON.stringify(cmpState.payload.comparison, null, 2) + "\n"], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "compare_result.json";
+        a.click();
+        URL.revokeObjectURL(url);
+      });
+
+      // Multi-Visit Patient Timeline
+      const tlState = {
+        patients: [],
+        activePatientId: null,
+        visits: [],
+        scrubBand: "rel_alpha",
+        scrubIdx: 0,
+      };
+
+      function showTlError(errInfo) {
+        const c = el("tlErrorText");
+        c.innerHTML = "";
+        if (errInfo && typeof errInfo === "object" && (errInfo.error_code || errInfo.message)) {
+          c.innerHTML = `<strong>${errInfo.error_code ? "[" + errInfo.error_code + "] " : ""}${errInfo.title || "Error"}</strong>` +
+            `<div style="margin-top:3px;">${errInfo.message || ""}</div>` +
+            (errInfo.suggested_action ? `<div style="margin-top:4px;font-size:12px;">Suggested action: ${errInfo.suggested_action}</div>` : "");
+        } else {
+          c.textContent = String(errInfo || "Timeline request failed.");
+        }
+        el("tlErrorBanner").classList.add("show");
+      }
+      function clearTlError() {
+        el("tlErrorBanner").classList.remove("show");
+      }
+
+      async function refreshTlPatients(selectId = null) {
+        try {
+          const resp = await fetch("/patients");
+          const data = await resp.json();
+          tlState.patients = data.patients || [];
+          const sel = el("tlPatientSelect");
+          const dl = el("tlPatientDatalist");
+          const prev = selectId || tlState.activePatientId || sel.value;
+          sel.innerHTML = `<option value="">— Choose patient —</option>`;
+          dl.innerHTML = "";
+          for (const p of tlState.patients) {
+            const opt = document.createElement("option");
+            opt.value = p.patient_id;
+            opt.textContent = `${p.patient_id} (${p.visit_count} visits)`;
+            sel.appendChild(opt);
+            const dOpt = document.createElement("option");
+            dOpt.value = p.patient_id;
+            dl.appendChild(dOpt);
+          }
+          if (prev && tlState.patients.some((p) => p.patient_id === prev)) {
+            sel.value = prev;
+            tlState.activePatientId = prev;
+            await loadTlVisits(prev);
+          }
+        } catch (err) {
+          showTlError(err.message || "Failed to load patients.");
+        }
+      }
+
+      async function loadTlVisits(patientId) {
+        if (!patientId) {
+          el("tlPatientBody").style.display = "none";
+          el("tlExportCsvBtn").disabled = true;
+          el("tlDownloadPdfBtn").disabled = true;
+          el("tlVisitCountBadge").textContent = "0 visits";
+          return;
+        }
+        clearTlError();
+        tlState.activePatientId = patientId;
+        const cond = el("tlFilterCond").value;
+        const hideLow = el("tlHideLowQc").checked;
+        const params = new URLSearchParams();
+        if (cond && cond !== "all") params.set("condition", cond);
+        if (hideLow) params.set("exclude_low_qc", "true");
+        try {
+          const resp = await fetch(`/patients/${encodeURIComponent(patientId)}/visits?${params.toString()}`);
+          const data = await resp.json();
+          if (!resp.ok) {
+            showTlError(data.detail || "Could not load visits.");
+            return;
+          }
+          tlState.visits = data.visits || [];
+          el("tlPatientBody").style.display = "block";
+          el("tlExportCsvBtn").disabled = tlState.visits.length === 0;
+        el("tlDownloadPdfBtn").disabled = tlState.visits.length === 0;
+          el("tlVisitCountBadge").textContent = `${tlState.visits.length} visit${tlState.visits.length === 1 ? "" : "s"}`;
+          populatePairDropdowns();
+          renderTlTrends();
+          renderTlScrubber();
+          renderTlTable();
+        } catch (err) {
+          showTlError(err.message || "Failed to fetch visits.");
+        }
+      }
+
+      function populatePairDropdowns() {
+        const a = el("tlPairA");
+        const b = el("tlPairB");
+        a.innerHTML = "";
+        b.innerHTML = "";
+        for (const v of tlState.visits) {
+          const text = `#${v.visit_index} ${v.visit_label} (${v.condition || "?"})`;
+          const oA = document.createElement("option");
+          oA.value = v.visit_id;
+          oA.textContent = text;
+          a.appendChild(oA);
+          const oB = document.createElement("option");
+          oB.value = v.visit_id;
+          oB.textContent = text;
+          b.appendChild(oB);
+        }
+        if (tlState.visits.length >= 2) {
+          a.selectedIndex = 0;
+          b.selectedIndex = tlState.visits.length - 1;
+        }
+      }
+
+      function renderTlTrends() {
+        const grid = el("tlTrendGrid");
+        grid.innerHTML = "";
+        const visits = tlState.visits;
+        const highlightDrift = el("tlHighlightDrift").checked;
+        const metrics = [
+          { key: "alpha_power", label: "Posterior Alpha Power", unit: "rel" },
+          { key: "theta_alpha_ratio", label: "Theta / Alpha Ratio", unit: "ratio" },
+          { key: "frontal_alpha_asymmetry", label: "Frontal Alpha Asymmetry", unit: "ln" },
+          { key: "beta_power", label: "Frontal Beta Power", unit: "rel" },
+          { key: "peak_alpha_frequency", label: "Peak Alpha Frequency", unit: "Hz" },
+        ];
+        const ns = "http://www.w3.org/2000/svg";
+        const mk = (tag, attrs) => {
+          const n = document.createElementNS(ns, tag);
+          for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
+          return n;
+        };
+
+        for (const m of metrics) {
+          const card = document.createElement("div");
+          card.className = "trend-card";
+          const pts = [];
+          for (let i = 0; i < visits.length; i++) {
+            const v = visits[i];
+            const val = v.measures?.[m.key];
+            if (typeof val === "number" && Number.isFinite(val)) {
+              pts.push({ i, v, val });
+            }
+          }
+          const latestVal = pts.length ? pts[pts.length - 1].val.toFixed(m.key === "peak_alpha_frequency" ? 1 : 4) : "N/A";
+          card.innerHTML = `<div class="trend-card-head"><span class="bio-name">${m.label}</span><span class="pill pill-mono">${latestVal} ${m.unit}</span></div>`;
+
+          const svg = mk("svg", { viewBox: "0 0 320 140", class: "trend-svg" });
+          if (!pts.length) {
+            const txt = mk("text", { x: 160, y: 74, "text-anchor": "middle", fill: "#64748b", "font-size": "12" });
+            txt.textContent = "No valid values across current visits";
+            svg.appendChild(txt);
+            card.appendChild(svg);
+            grid.appendChild(card);
+            continue;
+          }
+
+          let minY = Math.min(...pts.map((p) => p.val));
+          let maxY = Math.max(...pts.map((p) => p.val));
+          if (Math.abs(maxY - minY) < 1e-4) { minY -= 0.05; maxY += 0.05; }
+          const padL = 42, padR = 14, padT = 14, padB = 24;
+          const W = 320 - padL - padR, H = 140 - padT - padB;
+          const xFor = (idx) => visits.length <= 1 ? padL + W / 2 : padL + (idx / (visits.length - 1)) * W;
+          const yFor = (val) => padT + (1 - (val - minY) / (maxY - minY)) * H;
+
+          // Axes
+          svg.appendChild(mk("line", { x1: padL, y1: padT, x2: padL, y2: padT + H, stroke: "#cbd5e1", "stroke-width": "1" }));
+          svg.appendChild(mk("line", { x1: padL, y1: padT + H, x2: padL + W, y2: padT + H, stroke: "#cbd5e1", "stroke-width": "1" }));
+          const tTop = mk("text", { x: padL - 5, y: padT + 4, "text-anchor": "end", fill: "#64748b", "font-size": "9.5", "font-family": "ui-monospace,monospace" });
+          tTop.textContent = maxY.toFixed(2);
+          svg.appendChild(tTop);
+          const tBot = mk("text", { x: padL - 5, y: padT + H, "text-anchor": "end", fill: "#64748b", "font-size": "9.5", "font-family": "ui-monospace,monospace" });
+          tBot.textContent = minY.toFixed(2);
+          svg.appendChild(tBot);
+
+          // Connecting segments (dashed when condition or pipeline_version changes)
+          for (let k = 0; k < pts.length - 1; k++) {
+            const p0 = pts[k], p1 = pts[k + 1];
+            const driftBreak = p0.v.condition !== p1.v.condition || p0.v.pipeline_version !== p1.v.pipeline_version;
+            svg.appendChild(mk("line", {
+              x1: xFor(p0.i), y1: yFor(p0.val),
+              x2: xFor(p1.i), y2: yFor(p1.val),
+              stroke: driftBreak ? "#d97706" : "#0f766e",
+              "stroke-width": "2",
+              "stroke-dasharray": driftBreak ? "4 3" : "none",
+            }));
+          }
+
+          // Points
+          for (const p of pts) {
+            const hasFlags = highlightDrift && Array.isArray(p.v.drift_flags) && p.v.drift_flags.length > 0;
+            const c = mk("circle", {
+              cx: xFor(p.i), cy: yFor(p.val), r: hasFlags ? 4.8 : 4,
+              fill: hasFlags ? "#ffffff" : "#0f766e",
+              stroke: hasFlags ? "#d97706" : "#0f766e",
+              "stroke-width": hasFlags ? "2.2" : "1.2",
+            });
+            const tip = mk("title", {});
+            tip.textContent = `#${p.v.visit_index} ${p.v.visit_label} (${p.v.condition || "?"}): ${p.val.toFixed(4)}` +
+              (p.v.drift_flags?.length ? ` | Flags: ${p.v.drift_flags.join(", ")}` : "");
+            c.appendChild(tip);
+            svg.appendChild(c);
+          }
+
+          const xFirst = mk("text", { x: padL, y: 135, fill: "#64748b", "font-size": "9.5", "font-family": "ui-monospace,monospace" });
+          xFirst.textContent = `V${visits[0].visit_index}`;
+          svg.appendChild(xFirst);
+          const xLast = mk("text", { x: padL + W, y: 135, "text-anchor": "end", fill: "#64748b", "font-size": "9.5", "font-family": "ui-monospace,monospace" });
+          xLast.textContent = `V${visits[visits.length - 1].visit_index}`;
+          svg.appendChild(xLast);
+
+          card.appendChild(svg);
+          grid.appendChild(card);
+        }
+      }
+
+      function renderTlScrubber() {
+        const visits = tlState.visits;
+        const slider = el("tlScrubSlider");
+        if (!visits.length) {
+          slider.max = "0";
+          el("tlScrubTitle").textContent = "No visits";
+          el("tlScrubPos").textContent = "0 / 0";
+          el("tlScrubDetails").textContent = "";
+          el("tlScrubFlags").innerHTML = "";
+          drawMiniTopomap("tlScrubCanvas", "tlScrubSvg", {}, 0, 0.8, false);
+          return;
+        }
+        if (tlState.scrubIdx >= visits.length) tlState.scrubIdx = visits.length - 1;
+        slider.max = String(visits.length - 1);
+        slider.value = String(tlState.scrubIdx);
+
+        const v = visits[tlState.scrubIdx];
+        const band = tlState.scrubBand;
+        const [minV, maxV] = CMP_FIXED_SCALES[band];
+        const pal = paletteForMetric(band, false);
+        const vals = {};
+        for (const [ch, entry] of Object.entries(v.map_values || {})) {
+          if (entry && typeof entry[band] === "number") vals[ch] = entry[band];
+        }
+        drawMiniTopomap("tlScrubCanvas", "tlScrubSvg", vals, minV, maxV, pal);
+        drawHorizColorbar("tlScrubCb", pal);
+        el("tlScrubMin").textContent = minV.toFixed(2);
+        el("tlScrubMax").textContent = maxV.toFixed(2);
+        el("tlScrubTitle").textContent = `#${v.visit_index} — ${v.visit_label}`;
+        el("tlScrubPos").textContent = `${tlState.scrubIdx + 1} / ${visits.length}`;
+        el("tlScrubDetails").textContent =
+          `Date: ${v.recorded_at || "—"} | Cond: ${v.condition || "?"} | ` +
+          `Channels: ${v.channel_count ?? "?"}/19 | Clean epochs: ${v.simultaneous_clean_epochs ?? "?"} | ` +
+          `CAR: ${v.car_applied === null ? "?" : (v.car_applied ? "yes" : "no")} | Pipeline: ${v.pipeline_version || "?"}`;
+        el("tlScrubFlags").innerHTML = (v.drift_flags || [])
+          .map((f) => `<span class="flag-chip">${f}</span>`).join("");
+      }
+
+      function renderTlTable() {
+        const tbody = el("tlTableBody");
+        tbody.innerHTML = "";
+        for (const v of tlState.visits) {
+          const tr = document.createElement("tr");
+          const flagsHtml = (v.drift_flags || []).map((f) => `<span class="flag-chip">${f}</span>`).join("") || "—";
+          tr.innerHTML = `
+            <td style="font-family:var(--mono);">${v.visit_index}</td>
+            <td>${v.visit_label}</td>
+            <td style="font-family:var(--mono);">${v.recorded_at || "—"}</td>
+            <td>${v.condition || "?"}</td>
+            <td style="font-family:var(--mono);">${v.channel_count ?? "?"}</td>
+            <td style="font-family:var(--mono);">${v.simultaneous_clean_epochs ?? "?"}</td>
+            <td>${v.car_applied === null ? "?" : (v.car_applied ? "yes" : "no")}</td>
+            <td style="font-family:var(--mono);">${v.pipeline_version || "?"}</td>
+            <td>${flagsHtml}</td>
+            <td style="display:flex; gap:4px;">
+              <button type="button" class="btn btn-sm" data-act="edit">Edit</button>
+              <button type="button" class="btn btn-sm" data-act="open">Open</button>
+              <button type="button" class="btn btn-sm" data-act="del">Delete</button>
+            </td>
+          `;
+          tr.querySelector('[data-act="open"]').addEventListener("click", async () => {
+            const resp = await fetch(`/visits/${encodeURIComponent(v.visit_id)}`);
+            const full = await resp.json();
+            if (resp.ok && full.summary_json) {
+              switchMode("single");
+              renderResult({ result: full.summary_json, elapsed_ms: null, filename: full.source_filename || full.visit_label });
+            }
+          });
+          tr.querySelector('[data-act="edit"]').addEventListener("click", async () => {
+            const newLabel = prompt("Visit label:", v.visit_label);
+            if (newLabel === null) return;
+            const newDate = prompt("Recorded date (YYYY-MM-DD, blank to clear):", v.recorded_at || "");
+            const newCond = prompt("Condition (EC, EO, task):", v.condition || "EC");
+            const resp = await fetch(`/visits/${encodeURIComponent(v.visit_id)}`, {
+              method: "PATCH",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                visit_label: newLabel,
+                recorded_at: newDate === null ? undefined : newDate,
+                condition: newCond === null ? undefined : newCond,
+              }),
+            });
+            if (resp.ok) await loadTlVisits(tlState.activePatientId);
+          });
+          tr.querySelector('[data-act="del"]').addEventListener("click", async () => {
+            if (!confirm(`Delete visit #${v.visit_index} (${v.visit_label})?`)) return;
+            const resp = await fetch(`/visits/${encodeURIComponent(v.visit_id)}`, { method: "DELETE" });
+            if (resp.ok) await loadTlVisits(tlState.activePatientId);
+          });
+          tbody.appendChild(tr);
+        }
+      }
+
+      async function runTimelinePairCompare(baseId, postId) {
+        if (!tlState.activePatientId || !baseId || !postId) return;
+        clearTlError();
+        try {
+          const resp = await fetch(`/patients/${encodeURIComponent(tlState.activePatientId)}/compare`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ baseline_visit_id: baseId, post_visit_id: postId }),
+          });
+          const payload = await resp.json();
+          if (!resp.ok) {
+            showTlError(payload.detail || "Pairwise comparison failed.");
+            return;
+          }
+          switchMode("compare");
+          renderComparison(payload);
+        } catch (err) {
+          showTlError(err.message || "Comparison failed.");
+        }
+      }
+
+      // Wire timeline controls
+      el("dismissTlErrorBtn").addEventListener("click", clearTlError);
+      el("tlPatientSelect").addEventListener("change", (e) => loadTlVisits(e.target.value));
+      el("tlCreatePatientBtn").addEventListener("click", async () => {
+        const pid = el("tlNewPatientId").value.trim();
+        if (!pid) return;
+        clearTlError();
+        const resp = await fetch("/patients", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ patient_id: pid }),
+        });
+        const data = await resp.json();
+        if (!resp.ok) {
+          showTlError(data);
+          return;
+        }
+        el("tlNewPatientId").value = "";
+        await refreshTlPatients(data.patient_id);
+      });
+      el("tlAddVisitBtn").addEventListener("click", async () => {
+        if (!tlState.activePatientId) return;
+        const f = el("tlVisitFile").files?.[0];
+        if (!f) {
+          showTlError("Select a raw EEG file or result.json to save.");
+          return;
+        }
+        clearTlError();
+        const form = new FormData();
+        if (f.name.toLowerCase().endsWith(".json")) {
+          form.append("result_json", f);
+        } else {
+          form.append("file", f);
+        }
+        if (el("tlVisitIndex").value) form.append("visit_index", el("tlVisitIndex").value);
+        if (el("tlVisitLabel").value.trim()) form.append("visit_label", el("tlVisitLabel").value.trim());
+        if (el("tlRecordedAt").value) form.append("recorded_at", el("tlRecordedAt").value);
+        form.append("condition", el("tlVisitCondition").value);
+        form.append("min_duration_s", el("tlMinDur").value || "120");
+        const resp = await fetch(`/patients/${encodeURIComponent(tlState.activePatientId)}/visits`, {
+          method: "POST",
+          body: form,
+        });
+        const data = await resp.json().catch(() => ({}));
+        if (!resp.ok) {
+          showTlError(data);
+          return;
+        }
+        el("tlVisitFile").value = "";
+        el("tlVisitLabel").value = "";
+        await refreshTlPatients(tlState.activePatientId);
+      });
+      el("tlFilterCond").addEventListener("change", () => loadTlVisits(tlState.activePatientId));
+      el("tlHideLowQc").addEventListener("change", () => loadTlVisits(tlState.activePatientId));
+      el("tlHighlightDrift").addEventListener("change", renderTlTrends);
+      el("tlScrubSlider").addEventListener("input", (e) => {
+        tlState.scrubIdx = Number(e.target.value) || 0;
+        renderTlScrubber();
+      });
+      el("tlScrubAlpha").addEventListener("click", () => {
+        tlState.scrubBand = "rel_alpha";
+        el("tlScrubAlpha").classList.add("active");
+        el("tlScrubTheta").classList.remove("active");
+        renderTlScrubber();
+      });
+      el("tlScrubTheta").addEventListener("click", () => {
+        tlState.scrubBand = "rel_theta";
+        el("tlScrubTheta").classList.add("active");
+        el("tlScrubAlpha").classList.remove("active");
+        renderTlScrubber();
+      });
+      el("tlComparePairBtn").addEventListener("click", () =>
+        runTimelinePairCompare(el("tlPairA").value, el("tlPairB").value)
+      );
+      el("tlBaseVsLatestBtn").addEventListener("click", () => {
+        if (tlState.visits.length < 2) return;
+        runTimelinePairCompare(tlState.visits[0].visit_id, tlState.visits[tlState.visits.length - 1].visit_id);
+      });
+      el("tlPrevVsLatestBtn").addEventListener("click", () => {
+        if (tlState.visits.length < 2) return;
+        runTimelinePairCompare(
+          tlState.visits[tlState.visits.length - 2].visit_id,
+          tlState.visits[tlState.visits.length - 1].visit_id
+        );
+      });
+      el("tlExportCsvBtn").addEventListener("click", () => {
+        if (!tlState.visits.length) return;
+        const headers = ["visit_index", "visit_label", "recorded_at", "condition", "channel_count", "simultaneous_clean_epochs", "car_applied", "lp_cutoff_hz", "pipeline_version", "alpha_power", "theta_alpha_ratio", "frontal_alpha_asymmetry", "beta_power", "peak_alpha_frequency", "drift_flags"];
+        const lines = [headers.join(",")];
+        for (const v of tlState.visits) {
+          const m = v.measures || {};
+          const row = [
+            v.visit_index, JSON.stringify(v.visit_label || ""), v.recorded_at || "", v.condition || "",
+            v.channel_count ?? "", v.simultaneous_clean_epochs ?? "", v.car_applied ?? "", v.lp_cutoff_hz ?? "",
+            v.pipeline_version || "", m.alpha_power ?? "", m.theta_alpha_ratio ?? "",
+            m.frontal_alpha_asymmetry ?? "", m.beta_power ?? "", m.peak_alpha_frequency ?? "",
+            JSON.stringify((v.drift_flags || []).join(";")),
+          ];
+          lines.push(row.join(","));
+        }
+        const blob = new Blob([lines.join("\n") + "\n"], { type: "text/csv" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `${tlState.activePatientId || "patient"}_timeline.csv`;
+        a.click();
+        URL.revokeObjectURL(url);
+      });
+
+      // Single Scan "Save to Patient Timeline" panel
+      el("toggleSaveToTlBtn").addEventListener("click", () => {
+        const panel = el("saveToTlPanel");
+        const showing = panel.style.display !== "none";
+        panel.style.display = showing ? "none" : "flex";
+        if (!showing) refreshTlPatients();
+      });
+      el("confirmSaveToTlBtn").addEventListener("click", async () => {
+        if (!state.currentEnvelope?.result) return;
+        const pid = el("quickPatientId").value.trim();
+        if (!pid) {
+          el("quickSaveMsg").textContent = "Enter a de-identified ID.";
+          return;
+        }
+        const resp = await fetch(`/patients/${encodeURIComponent(pid)}/visits`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            result_json: state.currentEnvelope.result,
+            visit_label: el("quickVisitLabel").value.trim() || undefined,
+            recorded_at: el("quickRecordedAt").value || undefined,
+            source_filename: state.currentEnvelope.filename || undefined,
+          }),
+        });
+        const data = await resp.json().catch(() => ({}));
+        if (!resp.ok) {
+          el("quickSaveMsg").textContent = data.message || data.detail || "Save failed.";
+          return;
+        }
+        el("quickSaveMsg").textContent = `Saved as #${data.visit_index} (${data.visit_label})`;
+      });
+
+      // --- Phase 3: Single Scan Auto-scale, PSD Plot, Waveform Viewer, Compare PSD & QC/Provenance ---
+      const psdState = {
+        result: null,
+        unit: "linear", // "linear" | "db"
+        visibleChannels: new Set(),
+        hoverFreq: null,
+      };
+      const cmpPsdState = {
+        payload: null,
+        unit: "linear",
+        selected: "posterior_mean",
+        hoverFreq: null,
+      };
+      const wfState = {
+        previewId: null,
+        meta: null,
+        mode: "filtered", // "raw" | "filtered" | "overlay"
+        startS: 0,
+        windowS: 10,
+        scaleUv: 100,
+        selectedChannels: [],
+        lastData: null,
+        hoverX: null,
+        hoverEpoch: null,
+      };
+      const PSD_COLORS = [
+        "#0f766e", "#0284c7", "#d97706", "#dc2626", "#7c3aed",
+        "#059669", "#2563eb", "#be123c", "#4338ca", "#0d9488",
+        "#ea580c", "#65a30d", "#0369a1", "#9333ea", "#4f46e5",
+        "#b45309", "#15803d", "#334155", "#0e7490",
+      ];
+      const PSD_BANDS = [
+        { name: "Delta", lo: 1, hi: 4, fill: "rgba(148,163,184,0.14)" },
+        { name: "Theta", lo: 4, hi: 8, fill: "rgba(43,140,190,0.10)" },
+        { name: "Alpha", lo: 8, hi: 13, fill: "rgba(253,141,60,0.13)" },
+        { name: "Beta", lo: 13, hi: 30, fill: "rgba(15,118,110,0.08)" },
+        { name: "Low Gamma", lo: 30, hi: 40, fill: "rgba(100,116,139,0.08)" },
+      ];
+
+      el("toggleSingleAutoScale").addEventListener("change", drawTopomap);
+      el("downloadResultJsonBtn").addEventListener("click", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        if (!state.currentEnvelope?.result) return;
+        const clean = { ...state.currentEnvelope.result };
+        delete clean._preview_ref;
+        const blob = new Blob([JSON.stringify(clean, null, 2) + "\n"], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "result.json";
+        a.click();
+        URL.revokeObjectURL(url);
+      });
+
+      function setupHiDpiCanvas(canvas, cssHeight) {
+        const dpr = window.devicePixelRatio || 1;
+        const rect = canvas.getBoundingClientRect();
+        const width = Math.max(300, Math.round(rect.width || 680));
+        const height = cssHeight;
+        canvas.width = Math.round(width * dpr);
+        canvas.height = Math.round(height * dpr);
+        const ctx = canvas.getContext("2d");
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        return { ctx, width, height };
+      }
+
+      function getPsdSeries(psdObj, ch, unit) {
+        if (!psdObj) return null;
+        if (unit === "db") {
+          if (psdObj.power_db?.[ch]) return psdObj.power_db[ch];
+          const lin = getPsdSeries(psdObj, ch, "linear");
+          return lin ? lin.map((v) => 10 * Math.log10(Math.max(v, 1e-12))) : null;
+        }
+        if (psdObj.power_uv2_hz?.[ch]) return psdObj.power_uv2_hz[ch];
+        if (psdObj.channels?.[ch]) {
+          const factor = (psdObj.units || "").includes("uV") || (psdObj.units || "").includes("µV") ? 1 : 1e12;
+          return psdObj.channels[ch].map((v) => v * factor);
+        }
+        return null;
+      }
+
+      function initSinglePsd(result) {
+        psdState.result = result;
+        const psd = result?.psd;
+        const avail = psd?.power_uv2_hz ? Object.keys(psd.power_uv2_hz) : (psd?.channels ? Object.keys(psd.channels) : []);
+        if (!psd || !Array.isArray(psd.freqs_hz) || avail.length === 0) {
+          el("psdNotice").textContent = "PSD spectral arrays are not present on this result.";
+          el("psdNotice").style.display = "block";
+          el("psdCanvasWrap").style.display = "none";
+          el("psdChannelPills").innerHTML = "";
+          el("psdLpBadge").classList.remove("show");
+          return;
+        }
+        el("psdNotice").style.display = "none";
+        el("psdCanvasWrap").style.display = "block";
+
+        const lpHz = psd.pre_applied_lp_hz;
+        const badge = el("psdLpBadge");
+        if (typeof lpHz === "number" && lpHz > 0 && lpHz < 40) {
+          badge.textContent = `Pre-applied LP: ${lpHz.toFixed(1)} Hz - 30-40 Hz attenuated`;
+          badge.classList.add("show");
+        } else {
+          badge.classList.remove("show");
+        }
+
+        const core4 = ["F3", "F4", "O1", "O2"].filter((c) => avail.includes(c));
+        psdState.visibleChannels = new Set(core4.length ? core4 : avail.slice(0, 4));
+        renderPsdChannelPills(avail);
+        drawSinglePsd();
+      }
+
+      function renderPsdChannelPills(avail) {
+        const container = el("psdChannelPills");
+        container.innerHTML = "";
+        avail.forEach((ch, i) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "tab-pill" + (psdState.visibleChannels.has(ch) ? " active" : "");
+          btn.style.padding = "2px 8px";
+          btn.style.fontSize = "11px";
+          if (psdState.visibleChannels.has(ch)) {
+            btn.style.background = PSD_COLORS[i % PSD_COLORS.length];
+            btn.style.borderColor = PSD_COLORS[i % PSD_COLORS.length];
+          }
+          btn.textContent = ch;
+          btn.addEventListener("click", () => {
+            if (psdState.visibleChannels.has(ch)) psdState.visibleChannels.delete(ch);
+            else psdState.visibleChannels.add(ch);
+            renderPsdChannelPills(avail);
+            drawSinglePsd();
+          });
+          container.appendChild(btn);
+        });
+      }
+
+      function drawPsdBandsAndAxes(ctx, W, H, pad, minY, maxY, unitLabel, lpHz) {
+        const plotW = W - pad.l - pad.r;
+        const plotH = H - pad.t - pad.b;
+        const xOf = (f) => pad.l + ((f - 1) / 39) * plotW;
+        const yOf = (v) => pad.t + (1 - (v - minY) / (maxY - minY || 1)) * plotH;
+
+        for (const b of PSD_BANDS) {
+          ctx.fillStyle = b.fill;
+          ctx.fillRect(xOf(b.lo), pad.t, xOf(b.hi) - xOf(b.lo), plotH);
+          ctx.fillStyle = "#64748b";
+          ctx.font = "10px -apple-system, sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText(b.name, (xOf(b.lo) + xOf(b.hi)) / 2, pad.t + 12);
+        }
+
+        if (typeof lpHz === "number" && lpHz > 0 && lpHz < 40) {
+          const xStart = xOf(Math.max(1, lpHz));
+          const xEnd = xOf(40);
+          ctx.save();
+          ctx.fillStyle = "rgba(217, 119, 6, 0.14)";
+          ctx.fillRect(xStart, pad.t, xEnd - xStart, plotH);
+          ctx.strokeStyle = "rgba(180, 83, 9, 0.45)";
+          ctx.lineWidth = 1;
+          for (let x = xStart - plotH; x < xEnd; x += 10) {
+            ctx.beginPath();
+            ctx.moveTo(x, pad.t + plotH);
+            ctx.lineTo(x + plotH, pad.t);
+            ctx.stroke();
+          }
+          ctx.restore();
+          ctx.fillStyle = "#92400e";
+          ctx.font = "bold 10px -apple-system, sans-serif";
+          ctx.textAlign = "right";
+          ctx.fillText(`Pre-applied LP: ${lpHz.toFixed(1)} Hz`, xEnd - 4, pad.t + 26);
+        }
+
+        ctx.strokeStyle = "#cbd5e1";
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(pad.l, pad.t);
+        ctx.lineTo(pad.l, pad.t + plotH);
+        ctx.lineTo(pad.l + plotW, pad.t + plotH);
+        ctx.stroke();
+
+        ctx.fillStyle = "#64748b";
+        ctx.font = "10.5px ui-monospace, monospace";
+        ctx.textAlign = "center";
+        for (const f of [1, 4, 8, 13, 20, 30, 40]) {
+          ctx.fillText(`${f}`, xOf(f), pad.t + plotH + 15);
+        }
+        ctx.fillText("Frequency (Hz)", pad.l + plotW / 2, H - 5);
+
+        ctx.textAlign = "right";
+        for (let k = 0; k <= 4; k++) {
+          const val = minY + (k / 4) * (maxY - minY);
+          ctx.fillText(unitLabel === "dB" ? val.toFixed(1) : val.toFixed(1), pad.l - 6, yOf(val) + 3);
+        }
+        return { xOf, yOf, plotW, plotH };
+      }
+
+      function drawSinglePsd() {
+        const res = psdState.result;
+        const psd = res?.psd;
+        if (!psd || !Array.isArray(psd.freqs_hz)) return;
+        const canvas = el("psdCanvas");
+        const { ctx, width: W, height: H } = setupHiDpiCanvas(canvas, 300);
+        const pad = { l: 54, r: 16, t: 18, b: 34 };
+        const freqs = psd.freqs_hz;
+        const avail = psd.power_uv2_hz ? Object.keys(psd.power_uv2_hz) : Object.keys(psd.channels || {});
+        const vis = avail.filter((c) => psdState.visibleChannels.has(c));
+
+        let minY = Infinity, maxY = -Infinity;
+        const seriesMap = {};
+        for (const ch of vis) {
+          const arr = getPsdSeries(psd, ch, psdState.unit);
+          if (!arr) continue;
+          seriesMap[ch] = arr;
+          for (let i = 0; i < arr.length; i++) {
+            if (freqs[i] >= 1 && freqs[i] <= 40 && Number.isFinite(arr[i])) {
+              if (arr[i] < minY) minY = arr[i];
+              if (arr[i] > maxY) maxY = arr[i];
+            }
+          }
+        }
+        if (!Number.isFinite(minY)) { minY = 0; maxY = 10; }
+        if (psdState.unit === "linear") minY = 0;
+        if (Math.abs(maxY - minY) < 1e-6) maxY = minY + 1;
+        else maxY += (maxY - minY) * 0.08;
+
+        const { xOf, yOf, plotH } = drawPsdBandsAndAxes(
+          ctx, W, H, pad, minY, maxY,
+          psdState.unit === "db" ? "dB" : "µV²/Hz",
+          psd.pre_applied_lp_hz
+        );
+
+        // Curves
+        avail.forEach((ch, idx) => {
+          const arr = seriesMap[ch];
+          if (!arr) return;
+          ctx.strokeStyle = PSD_COLORS[idx % PSD_COLORS.length];
+          ctx.lineWidth = 1.7;
+          ctx.beginPath();
+          let started = false;
+          for (let i = 0; i < freqs.length; i++) {
+            if (freqs[i] < 1 || freqs[i] > 40) continue;
+            const x = xOf(freqs[i]), y = yOf(arr[i]);
+            if (!started) { ctx.moveTo(x, y); started = true; }
+            else ctx.lineTo(x, y);
+          }
+          ctx.stroke();
+        });
+
+        // Peak Alpha Frequency marker
+        const paf = res.measures?.peak_alpha_frequency;
+        if (typeof paf === "number" && paf >= 1 && paf <= 40) {
+          const px = xOf(paf);
+          ctx.save();
+          ctx.setLineDash([5, 4]);
+          ctx.strokeStyle = "#b45309";
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.moveTo(px, pad.t);
+          ctx.lineTo(px, pad.t + plotH);
+          ctx.stroke();
+          ctx.restore();
+          ctx.fillStyle = "#b45309";
+          ctx.font = "bold 10.5px ui-monospace, monospace";
+          ctx.textAlign = "left";
+          ctx.fillText(`PAF ${paf.toFixed(1)} Hz`, px + 4, pad.t + 26);
+        }
+
+        // Crosshair
+        if (psdState.hoverFreq !== null) {
+          const hx = xOf(psdState.hoverFreq);
+          ctx.strokeStyle = "rgba(15,23,42,0.45)";
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(hx, pad.t);
+          ctx.lineTo(hx, pad.t + plotH);
+          ctx.stroke();
+        }
+      }
+
+      el("psdCanvas").addEventListener("mousemove", (evt) => {
+        const res = psdState.result;
+        const psd = res?.psd;
+        if (!psd?.freqs_hz) return;
+        const rect = evt.target.getBoundingClientRect();
+        const padL = 54, padR = 16;
+        const f = 1 + ((evt.clientX - rect.left - padL) / Math.max(1, rect.width - padL - padR)) * 39;
+        if (f < 1 || f > 40) {
+          psdState.hoverFreq = null;
+          el("topoTooltip").style.display = "none";
+          drawSinglePsd();
+          return;
+        }
+        psdState.hoverFreq = f;
+        let nearIdx = 0, bestD = Infinity;
+        for (let i = 0; i < psd.freqs_hz.length; i++) {
+          const d = Math.abs(psd.freqs_hz[i] - f);
+          if (d < bestD) { bestD = d; nearIdx = i; }
+        }
+        const avail = psd.power_uv2_hz ? Object.keys(psd.power_uv2_hz) : Object.keys(psd.channels || {});
+        const unitLabel = psdState.unit === "db" ? "dB" : "µV²/Hz";
+        const lines = avail
+          .filter((c) => psdState.visibleChannels.has(c))
+          .slice(0, 8)
+          .map((c) => {
+            const arr = getPsdSeries(psd, c, psdState.unit);
+            return `${c}: ${arr ? arr[nearIdx].toFixed(2) : "—"}`;
+          });
+        el("ttChannel").textContent = `${psd.freqs_hz[nearIdx].toFixed(1)} Hz`;
+        el("ttRegion").textContent = unitLabel;
+        el("ttValue").textContent = lines.join(" | ");
+        const tt = el("topoTooltip");
+        tt.style.display = "block";
+        tt.style.left = `${evt.clientX + 14}px`;
+        tt.style.top = `${evt.clientY - 12}px`;
+        drawSinglePsd();
+      });
+      el("psdCanvas").addEventListener("mouseleave", () => {
+        psdState.hoverFreq = null;
+        el("topoTooltip").style.display = "none";
+        drawSinglePsd();
+      });
+
+      el("psdUnitLinear").addEventListener("click", () => {
+        psdState.unit = "linear";
+        el("psdUnitLinear").classList.add("active");
+        el("psdUnitDb").classList.remove("active");
+        drawSinglePsd();
+      });
+      el("psdUnitDb").addEventListener("click", () => {
+        psdState.unit = "db";
+        el("psdUnitDb").classList.add("active");
+        el("psdUnitLinear").classList.remove("active");
+        drawSinglePsd();
+      });
+      document.querySelectorAll("[data-psd-preset]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const psd = psdState.result?.psd;
+          if (!psd) return;
+          const avail = psd.power_uv2_hz ? Object.keys(psd.power_uv2_hz) : Object.keys(psd.channels || {});
+          const preset = btn.getAttribute("data-psd-preset");
+          if (preset === "core4") psdState.visibleChannels = new Set(["F3", "F4", "O1", "O2"].filter((c) => avail.includes(c)));
+          else if (preset === "frontal") psdState.visibleChannels = new Set(["Fp1", "Fp2", "F7", "F3", "Fz", "F4", "F8"].filter((c) => avail.includes(c)));
+          else if (preset === "posterior") psdState.visibleChannels = new Set(["P7", "P3", "Pz", "P4", "P8", "O1", "O2"].filter((c) => avail.includes(c)));
+          else psdState.visibleChannels = new Set(avail);
+          renderPsdChannelPills(avail);
+          drawSinglePsd();
+        });
+      });
+
+      // Compare Mode Overlaid PSD
+      function initComparePsd(payload) {
+        cmpPsdState.payload = payload;
+        cmpPsdState.hoverFreq = null;
+        const pc = payload?.comparison?.psd_comparison;
+        if (!pc || !Array.isArray(pc.freqs_hz) || !pc.channels || Object.keys(pc.channels).length === 0) {
+          el("cmpPsdNotice").style.display = "block";
+          el("cmpPsdCanvasWrap").style.display = "none";
+          return;
+        }
+        el("cmpPsdNotice").style.display = "none";
+        el("cmpPsdCanvasWrap").style.display = "block";
+        const sel = el("cmpPsdChannelSelect");
+        sel.innerHTML = "";
+        const chs = Object.keys(pc.channels);
+        const options = [];
+        if (chs.includes("O1") || chs.includes("O2")) options.push(["posterior_mean", "Posterior (O1/O2 mean)"]);
+        if (chs.includes("F3") || chs.includes("F4")) options.push(["frontal_mean", "Frontal (F3/F4 mean)"]);
+        for (const ch of chs) options.push([ch, ch]);
+        for (const [val, txt] of options) {
+          const o = document.createElement("option");
+          o.value = val;
+          o.textContent = txt;
+          sel.appendChild(o);
+        }
+        cmpPsdState.selected = options[0]?.[0] || chs[0];
+        sel.value = cmpPsdState.selected;
+        drawComparePsd();
+      }
+
+      function getCompareSeriesPair(pc, key, unit) {
+        const toUnit = (arr) => {
+          const uv2 = arr.map((v) => v * 1e12);
+          return unit === "db" ? uv2.map((v) => 10 * Math.log10(Math.max(v, 1e-12))) : uv2;
+        };
+        const meanArr = (names, side) => {
+          const valid = names.filter((c) => pc.channels[c]);
+          if (!valid.length) return null;
+          const n = pc.freqs_hz.length;
+          return Array.from({ length: n }, (_, i) =>
+            valid.reduce((acc, c) => acc + pc.channels[c][side][i], 0) / valid.length
+          );
+        };
+        let bRaw, pRaw;
+        if (key === "posterior_mean") {
+          bRaw = meanArr(["O1", "O2"], "baseline");
+          pRaw = meanArr(["O1", "O2"], "post");
+        } else if (key === "frontal_mean") {
+          bRaw = meanArr(["F3", "F4"], "baseline");
+          pRaw = meanArr(["F3", "F4"], "post");
+        } else if (pc.channels[key]) {
+          bRaw = pc.channels[key].baseline;
+          pRaw = pc.channels[key].post;
+        }
+        if (!bRaw || !pRaw) return null;
+        return { base: toUnit(bRaw), post: toUnit(pRaw) };
+      }
+
+      function drawComparePsd() {
+        const pc = cmpPsdState.payload?.comparison?.psd_comparison;
+        if (!pc) return;
+        const pair = getCompareSeriesPair(pc, cmpPsdState.selected, cmpPsdState.unit);
+        if (!pair) return;
+        const { ctx, width: W, height: H } = setupHiDpiCanvas(el("cmpPsdCanvas"), 300);
+        const pad = { l: 54, r: 16, t: 18, b: 34 };
+        const all = [...pair.base, ...pair.post].filter(Number.isFinite);
+        let minY = cmpPsdState.unit === "db" ? Math.min(...all) : 0;
+        let maxY = Math.max(...all, minY + 1);
+        maxY += (maxY - minY) * 0.08;
+        const baseLp = cmpPsdState.payload?.baseline?.provenance?.pre_applied_lp_hz
+          ?? cmpPsdState.payload?.baseline?.psd?.pre_applied_lp_hz
+          ?? null;
+        const postLp = cmpPsdState.payload?.post?.provenance?.pre_applied_lp_hz
+          ?? cmpPsdState.payload?.post?.psd?.pre_applied_lp_hz
+          ?? null;
+        const validLps = [baseLp, postLp].filter((v) => typeof v === "number" && v > 0 && v < 40);
+        const minLp = validLps.length ? Math.min(...validLps) : null;
+        const { xOf, yOf, plotH } = drawPsdBandsAndAxes(ctx, W, H, pad, minY, maxY, cmpPsdState.unit === "db" ? "dB" : "µV²/Hz", minLp);
+
+        const drawLine = (arr, color, dashed) => {
+          ctx.save();
+          ctx.strokeStyle = color;
+          ctx.lineWidth = 2;
+          if (dashed) ctx.setLineDash([6, 4]);
+          ctx.beginPath();
+          pc.freqs_hz.forEach((f, i) => {
+            const x = xOf(f), y = yOf(arr[i]);
+            if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+          });
+          ctx.stroke();
+          ctx.restore();
+        };
+        drawLine(pair.base, "#475569", true);
+        drawLine(pair.post, "#0f766e", false);
+
+        if (cmpPsdState.hoverFreq !== null) {
+          const hx = xOf(cmpPsdState.hoverFreq);
+          ctx.strokeStyle = "rgba(15,23,42,0.45)";
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(hx, pad.t);
+          ctx.lineTo(hx, pad.t + plotH);
+          ctx.stroke();
+        }
+      }
+
+      el("cmpPsdCanvas").addEventListener("mousemove", (evt) => {
+        const pc = cmpPsdState.payload?.comparison?.psd_comparison;
+        if (!pc?.freqs_hz?.length) return;
+        const pair = getCompareSeriesPair(pc, cmpPsdState.selected, cmpPsdState.unit);
+        if (!pair) return;
+        const rect = evt.target.getBoundingClientRect();
+        const padL = 54, padR = 16;
+        const f = 1 + ((evt.clientX - rect.left - padL) / Math.max(1, rect.width - padL - padR)) * 39;
+        if (f < 1 || f > 40) {
+          cmpPsdState.hoverFreq = null;
+          el("topoTooltip").style.display = "none";
+          drawComparePsd();
+          return;
+        }
+        cmpPsdState.hoverFreq = f;
+        let nearIdx = 0, bestD = Infinity;
+        for (let i = 0; i < pc.freqs_hz.length; i++) {
+          const d = Math.abs(pc.freqs_hz[i] - f);
+          if (d < bestD) { bestD = d; nearIdx = i; }
+        }
+        const unitLabel = cmpPsdState.unit === "db" ? "dB" : "µV²/Hz";
+        const bVal = pair.base[nearIdx];
+        const pVal = pair.post[nearIdx];
+        const diff = pVal - bVal;
+        el("ttChannel").textContent = `${pc.freqs_hz[nearIdx].toFixed(1)} Hz`;
+        el("ttRegion").textContent = `${cmpPsdState.selected} (${unitLabel})`;
+        el("ttValue").textContent = `Base: ${bVal.toFixed(2)} | Post: ${pVal.toFixed(2)} | Δ: ${diff >= 0 ? "+" : ""}${diff.toFixed(2)}`;
+        const tt = el("topoTooltip");
+        tt.style.display = "block";
+        tt.style.left = `${evt.clientX + 14}px`;
+        tt.style.top = `${evt.clientY - 12}px`;
+        drawComparePsd();
+      });
+      el("cmpPsdCanvas").addEventListener("mouseleave", () => {
+        cmpPsdState.hoverFreq = null;
+        el("topoTooltip").style.display = "none";
+        drawComparePsd();
+      });
+
+      el("cmpPsdChannelSelect").addEventListener("change", (e) => {
+        cmpPsdState.selected = e.target.value;
+        drawComparePsd();
+      });
+      el("cmpPsdUnitLinear").addEventListener("click", () => {
+        cmpPsdState.unit = "linear";
+        el("cmpPsdUnitLinear").classList.add("active");
+        el("cmpPsdUnitDb").classList.remove("active");
+        drawComparePsd();
+      });
+      el("cmpPsdUnitDb").addEventListener("click", () => {
+        cmpPsdState.unit = "db";
+        el("cmpPsdUnitDb").classList.add("active");
+        el("cmpPsdUnitLinear").classList.remove("active");
+        drawComparePsd();
+      });
+
+      // Waveform Viewer (live preview_id only)
+      function initWaveformViewer(envelope) {
+        const pid = envelope?.preview_id || envelope?.preview?.preview_id || null;
+        const meta = envelope?.preview || null;
+        if (!pid || !meta?.preview_available) {
+          wfState.previewId = null;
+          wfState.meta = null;
+          el("wfUnavailableNote").style.display = "block";
+          el("wfActiveWrap").style.display = "none";
+          return;
+        }
+        wfState.previewId = pid;
+        wfState.meta = meta;
+        wfState.startS = 0;
+        wfState.windowS = 10;
+        const avail = meta.channels || [];
+        const core = ["Fp1", "Fp2", "F3", "F4", "C3", "C4", "P3", "Pz", "P4", "O1", "O2"].filter((c) => avail.includes(c));
+        wfState.selectedChannels = core.length ? core : avail.slice(0, 12);
+        el("wfUnavailableNote").style.display = "none";
+        el("wfActiveWrap").style.display = "block";
+
+        const scrub = el("wfScrubber");
+        scrub.max = String(Math.max(0, Math.floor(meta.duration_s - wfState.windowS)));
+        scrub.value = "0";
+        renderWfChannelChecks(avail);
+        fetchWaveformWindow();
+      }
+
+      function renderWfChannelChecks(avail) {
+        const wrap = el("wfChannelChecks");
+        wrap.innerHTML = "";
+        for (const ch of avail) {
+          const lbl = document.createElement("label");
+          const cb = document.createElement("input");
+          cb.type = "checkbox";
+          cb.checked = wfState.selectedChannels.includes(ch);
+          cb.addEventListener("change", () => {
+            if (cb.checked) {
+              if (!wfState.selectedChannels.includes(ch)) wfState.selectedChannels.push(ch);
+            } else {
+              wfState.selectedChannels = wfState.selectedChannels.filter((c) => c !== ch);
+            }
+            fetchWaveformWindow();
+          });
+          lbl.appendChild(cb);
+          lbl.appendChild(document.createTextNode(ch));
+          wrap.appendChild(lbl);
+        }
+      }
+
+      async function fetchWaveformWindow() {
+        if (!wfState.previewId || !wfState.selectedChannels.length) return;
+        const params = new URLSearchParams({
+          start_s: String(wfState.startS),
+          window_s: String(wfState.windowS),
+          channels: wfState.selectedChannels.join(","),
+        });
+        try {
+          const resp = await fetch(`/waveforms/${encodeURIComponent(wfState.previewId)}?${params.toString()}`);
+          if (!resp.ok) {
+            el("wfUnavailableNote").style.display = "block";
+            el("wfActiveWrap").style.display = "none";
+            return;
+          }
+          wfState.lastData = await resp.json();
+          el("wfTimeReadout").textContent = `${wfState.lastData.start_s.toFixed(1)} s – ${wfState.lastData.end_s.toFixed(1)} s / ${wfState.lastData.duration_s.toFixed(1)} s`;
+          drawWaveformCanvas();
+        } catch {
+          el("wfUnavailableNote").style.display = "block";
+          el("wfActiveWrap").style.display = "none";
+        }
+      }
+
+      function drawWaveformCanvas() {
+        const d = wfState.lastData;
+        if (!d) return;
+        const chs = d.channels || [];
+        const rowH = Math.max(24, Math.min(48, Math.floor(380 / Math.max(1, chs.length))));
+        const totalH = Math.max(240, chs.length * rowH + 34);
+        const canvas = el("wfCanvas");
+        canvas.style.height = `${totalH}px`;
+        const { ctx, width: W, height: H } = setupHiDpiCanvas(canvas, totalH);
+        const padL = 48, padR = 12, padT = 12, padB = 22;
+        const plotW = W - padL - padR;
+        const plotH = H - padT - padB;
+        const span = Math.max(0.1, d.end_s - d.start_s);
+        const xOf = (tSec) => padL + ((tSec - d.start_s) / span) * plotW;
+
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, W, H);
+
+        // Shaded rejected 2 s epoch bands
+        for (const ep of d.rejected_epochs || []) {
+          const x0 = Math.max(padL, xOf(ep.start_s));
+          const x1 = Math.min(padL + plotW, xOf(ep.end_s));
+          ctx.fillStyle = "rgba(220, 38, 38, 0.14)";
+          ctx.fillRect(x0, padT, Math.max(1, x1 - x0), plotH);
+        }
+
+        // Per-channel traces
+        const scaleUv = wfState.scaleUv;
+        chs.forEach((ch, idx) => {
+          const cy = padT + idx * rowH + rowH / 2;
+          ctx.strokeStyle = "#e2e8f0";
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(padL, cy);
+          ctx.lineTo(padL + plotW, cy);
+          ctx.stroke();
+
+          ctx.fillStyle = "#334155";
+          ctx.font = "bold 10.5px ui-monospace, monospace";
+          ctx.textAlign = "right";
+          ctx.fillText(ch, padL - 6, cy + 3);
+
+          const drawTrace = (arr, color, alpha) => {
+            if (!arr || !arr.length) return;
+            ctx.save();
+            ctx.strokeStyle = color;
+            ctx.globalAlpha = alpha;
+            ctx.lineWidth = 1.1;
+            ctx.beginPath();
+            for (let i = 0; i < arr.length; i++) {
+              const x = padL + (i / Math.max(1, arr.length - 1)) * plotW;
+              const y = cy - Math.max(-scaleUv, Math.min(scaleUv, arr[i])) / scaleUv * (rowH * 0.44);
+              if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+            }
+            ctx.stroke();
+            ctx.restore();
+          };
+
+          if (wfState.mode === "raw" || wfState.mode === "overlay") {
+            drawTrace(d.raw_uv[ch], "#64748b", wfState.mode === "overlay" ? 0.55 : 0.95);
+          }
+          if (wfState.mode === "filtered" || wfState.mode === "overlay") {
+            drawTrace(d.filtered_uv[ch], "#0f766e", 0.95);
+          }
+        });
+
+        // Time ticks
+        ctx.fillStyle = "#64748b";
+        ctx.font = "10px ui-monospace, monospace";
+        ctx.textAlign = "center";
+        for (let k = 0; k <= 5; k++) {
+          const tVal = d.start_s + (k / 5) * span;
+          ctx.fillText(`${tVal.toFixed(1)}s`, xOf(tVal), H - 6);
+        }
+
+        // Subtle amplitude scale bar readout (top-right)
+        ctx.fillStyle = "rgba(248, 250, 252, 0.92)";
+        ctx.strokeStyle = "#cbd5e1";
+        ctx.lineWidth = 1;
+        ctx.fillRect(W - padR - 108, padT + 2, 104, 18);
+        ctx.strokeRect(W - padR - 108, padT + 2, 104, 18);
+        ctx.fillStyle = "#334155";
+        ctx.font = "10px ui-monospace, monospace";
+        ctx.textAlign = "right";
+        ctx.fillText(`Scale: ±${scaleUv} µV/ch`, W - padR - 10, padT + 14);
+      }
+
+      el("wfCanvas").addEventListener("mousemove", (evt) => {
+        const d = wfState.lastData;
+        if (!d || !(d.rejected_epochs || []).length) { el("topoTooltip").style.display = "none"; return; }
+        const rect = evt.target.getBoundingClientRect();
+        const padL = 48, padR = 12;
+        const frac = (evt.clientX - rect.left - padL) / Math.max(1, rect.width - padL - padR);
+        const t = d.start_s + frac * (d.end_s - d.start_s);
+        const hit = d.rejected_epochs.find((e) => t >= e.start_s && t <= e.end_s);
+        if (!hit) { el("topoTooltip").style.display = "none"; return; }
+        el("ttChannel").textContent = `Rejected Epoch (${hit.start_s.toFixed(1)}–${hit.end_s.toFixed(1)} s)`;
+        el("ttRegion").textContent = hit.reason || "Amplitude threshold exceeded";
+        el("ttValue").textContent = (hit.offending_channels || []).join(", ");
+        const tt = el("topoTooltip");
+        tt.style.display = "block";
+        tt.style.left = `${evt.clientX + 14}px`;
+        tt.style.top = `${evt.clientY - 12}px`;
+      });
+      el("wfCanvas").addEventListener("mouseleave", () => { el("topoTooltip").style.display = "none"; });
+
+      ["wfModeFiltered", "wfModeRaw", "wfModeOverlay"].forEach((id) => {
+        el(id).addEventListener("click", () => {
+          wfState.mode = el(id).getAttribute("data-wf-mode");
+          ["wfModeFiltered", "wfModeRaw", "wfModeOverlay"].forEach((other) => el(other).classList.remove("active"));
+          el(id).classList.add("active");
+          drawWaveformCanvas();
+        });
+      });
+      el("wfScaleSelect").addEventListener("change", (e) => { wfState.scaleUv = Number(e.target.value) || 100; drawWaveformCanvas(); });
+      el("wfPrevBtn").addEventListener("click", () => { wfState.startS = Math.max(0, wfState.startS - wfState.windowS); el("wfScrubber").value = String(wfState.startS); fetchWaveformWindow(); });
+      el("wfNextBtn").addEventListener("click", () => {
+        const maxS = Math.max(0, (wfState.meta?.duration_s || 0) - wfState.windowS);
+        wfState.startS = Math.min(maxS, wfState.startS + wfState.windowS);
+        el("wfScrubber").value = String(wfState.startS);
+        fetchWaveformWindow();
+      });
+      el("wfScrubber").addEventListener("input", (e) => { wfState.startS = Number(e.target.value) || 0; fetchWaveformWindow(); });
+      el("wfPresetAll").addEventListener("click", () => { wfState.selectedChannels = [...(wfState.meta?.channels || [])]; renderWfChannelChecks(wfState.meta?.channels || []); fetchWaveformWindow(); });
+      el("wfPresetCore").addEventListener("click", () => {
+        const avail = wfState.meta?.channels || [];
+        wfState.selectedChannels = ["Fp1", "Fp2", "F3", "F4", "C3", "C4", "P3", "Pz", "P4", "O1", "O2"].filter((c) => avail.includes(c));
+        renderWfChannelChecks(avail); fetchWaveformWindow();
+      });
+      el("wfPresetFP").addEventListener("click", () => {
+        const avail = wfState.meta?.channels || [];
+        wfState.selectedChannels = ["Fp1", "Fp2", "F3", "Fz", "F4", "P3", "Pz", "P4", "O1", "O2"].filter((c) => avail.includes(c));
+        renderWfChannelChecks(avail); fetchWaveformWindow();
+      });
+
+      // Standalone QC & Pipeline Provenance Panel
+      function renderQcAndProvenance(result) {
+        const qcGlobal = result?.qc?.global || {};
+        const perCh = result?.qc?.per_channel || [];
+        const prov = result?.provenance || {};
+
+        const gStats = [
+          ["Simultaneous Clean Epochs", qcGlobal.simultaneous_clean_epochs != null ? `${qcGlobal.simultaneous_clean_epochs} / ${qcGlobal.total_epochs} (${qcGlobal.clean_epoch_pct}%)` : "—"],
+          ["Before / After Repair", qcGlobal.clean_epochs_before_repair != null ? `${qcGlobal.clean_epochs_before_repair} → ${qcGlobal.clean_epochs_after_repair}` : "—"],
+          ["Channels Present", `${(prov.channels_present || []).length} / 19`],
+          ["CAR Status", qcGlobal.car_applied ? "Applied" : `Skipped${qcGlobal.car_skip_reason ? " (" + qcGlobal.car_skip_reason + ")" : ""}`],
+          ["Interpolated", (qcGlobal.interpolated_channels || []).join(", ") || "none"],
+          ["Omitted", (qcGlobal.omitted_channels || []).join(", ") || "none"],
+        ];
+        el("qcGlobalGrid").innerHTML = gStats.map(([k, v]) => `
+          <div class="qc-stat">
+            <div class="prov-key">${k}</div>
+            <div class="prov-val">${v}</div>
+          </div>
+        `).join("");
+
+        const tbody = el("qcChannelBody");
+        tbody.innerHTML = "";
+        for (const r of perCh) {
+          const tr = document.createElement("tr");
+          if (r.status === "interpolated") tr.className = "row-warn";
+          else if (r.status === "bad_high_noise" || r.status === "flatline") tr.className = "row-bad";
+          else if (r.status === "omitted") tr.className = "row-omitted";
+          tr.innerHTML = `
+            <td style="font-family:var(--mono); font-weight:600;">${r.channel}</td>
+            <td><span class="qc-status-badge qc-${r.status}">${r.status}</span></td>
+            <td style="font-family:var(--mono);">${r.bad_segment_pct != null ? r.bad_segment_pct.toFixed(1) + "%" : "—"}</td>
+            <td style="font-family:var(--mono);">${r.clean_epochs} / ${r.total_epochs}</td>
+            <td style="font-family:var(--mono);">${r.std_uv != null ? r.std_uv.toFixed(2) : "—"}</td>
+            <td style="font-family:var(--mono);">${r.max_abs_uv != null ? r.max_abs_uv.toFixed(2) : "—"}</td>
+            <td style="font-family:var(--mono);">${r.flatline_flag ? "true" : "false"}</td>
+          `;
+          tbody.appendChild(tr);
+        }
+
+        const mainsMismatch = (
+          prov.metadata_mains_hz != null &&
+          prov.detected_mains_hz != null &&
+          Math.abs(Number(prov.metadata_mains_hz) - Number(prov.detected_mains_hz)) >= 5
+        );
+        const provItems = [
+          ["pipeline_version", prov.pipeline_version],
+          ["timestamp_utc", prov.timestamp_utc],
+          ["filename", prov.filename],
+          ["format", prov.format],
+          ["sample_rate_hz", prov.sample_rate_hz],
+          ["original_filter_settings", prov.original_filter_settings || "none"],
+          ["bandpass_hz", Array.isArray(prov.bandpass_hz) ? `${prov.bandpass_hz[0]}–${prov.bandpass_hz[1]} Hz` : "—"],
+          ["notch_mode", prov.notch_mode],
+          ["metadata_mains_hz", prov.metadata_mains_hz ?? "—", mainsMismatch],
+          ["detected_mains_hz", prov.detected_mains_hz ?? "none", mainsMismatch],
+          ["applied_notch_hz", prov.applied_notch_hz ?? "none", mainsMismatch],
+          ["mains_snr_50_60", prov.mains_snr_50_60 ? `50Hz=${prov.mains_snr_50_60["50"] ?? "—"}, 60Hz=${prov.mains_snr_50_60["60"] ?? "—"}` : "—"],
+          ["reference_method", prov.reference_method],
+          ["car_applied", String(prov.car_applied)],
+          ["epoch_length_s", prov.epoch_length_s],
+          ["rejection_ptp_uv", prov.rejection_ptp_uv],
+          ["trimmed_startup_s", prov.trimmed_startup_s],
+          ["artifact_repair_method", prov.artifact_repair_method],
+          ["ica_removed_components", (prov.ica_removed_components || []).join(", ") || "none"],
+          ["channels_present", (prov.channels_present || []).join(", ") || "none"],
+          ["channels_missing", (prov.channels_missing || []).join(", ") || "none"],
+        ];
+        el("provenanceGrid").innerHTML = provItems.map(([k, v, warn]) => `
+          <div class="prov-item${warn ? " prov-warn" : ""}">
+            <div class="prov-key">${k}</div>
+            <div class="prov-val">${v ?? "—"}</div>
+          </div>
+        `).join("");
+      }
+      // Phase 4: PDF Report Download & Batch Processing
+      async function downloadPdfReport(mode, body, fallbackName, btnEl, errorFn) {
+        const origText = btnEl.textContent;
+        btnEl.disabled = true;
+        btnEl.textContent = "Generating PDF…";
+        try {
+          const resp = await fetch("/report/pdf", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ mode, ...body }),
+          });
+          if (!resp.ok) {
+            const err = await resp.json().catch(() => ({}));
+            const msg = err.message || err.detail || `PDF generation failed (HTTP ${resp.status})`;
+            if (errorFn) errorFn(err.error_code ? err : msg);
+            return;
+          }
+          const blob = await resp.blob();
+          const disp = resp.headers.get("content-disposition") || "";
+          const m = disp.match(/filename="([^"]+)"/);
+          const outName = m ? m[1] : fallbackName;
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = outName;
+          a.click();
+          URL.revokeObjectURL(url);
+        } catch (err) {
+          if (errorFn) errorFn(err.message || "PDF download failed.");
+        } finally {
+          btnEl.textContent = origText;
+          btnEl.disabled = false;
+        }
+      }
+
+      el("downloadSinglePdfBtn").addEventListener("click", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        if (!state.currentEnvelope?.result) return;
+        downloadPdfReport(
+          "single",
+          { result: state.currentEnvelope.result },
+          "anava_qeeg_report_single.pdf",
+          el("downloadSinglePdfBtn"),
+          (err) => showError(err)
+        );
+      });
+
+      el("downloadComparePdfBtn").addEventListener("click", () => {
+        if (!cmpState.payload) return;
+        downloadPdfReport(
+          "compare",
+          { payload: cmpState.payload },
+          "anava_qeeg_report_compare.pdf",
+          el("downloadComparePdfBtn"),
+          (err) => showCompareError(err, null)
+        );
+      });
+
+      el("tlDownloadPdfBtn").addEventListener("click", () => {
+        if (!tlState.activePatientId || !tlState.visits.length) return;
+        downloadPdfReport(
+          "timeline",
+          { patient_id: tlState.activePatientId },
+          `anava_qeeg_report_${tlState.activePatientId}.pdf`,
+          el("tlDownloadPdfBtn"),
+          (err) => showTlError(err)
+        );
+      });
+
+      const batchState = { files: [], lastCsv: "" };
+      function setBatchFiles(fileList) {
+        const allowed = new Set([".edf", ".bdf", ".nedf", ".csv"]);
+        batchState.files = Array.from(fileList || []).filter((f) => {
+          const idx = f.name.lastIndexOf(".");
+          return idx >= 0 && allowed.has(f.name.slice(idx).toLowerCase());
+        });
+        el("batchFileCountBadge").textContent = `${batchState.files.length} file${batchState.files.length === 1 ? "" : "s"} selected`;
+        el("batchFileSummary").textContent = batchState.files.length
+          ? batchState.files.slice(0, 4).map((f) => f.name).join(", ") + (batchState.files.length > 4 ? ` (+${batchState.files.length - 4} more)` : "")
+          : "No supported recordings selected (.edf, .bdf, .nedf, .csv)";
+        el("runBatchBtn").disabled = batchState.files.length === 0;
+        el("batchErrorBanner").classList.remove("show");
+      }
+
+      el("batchPickFilesBtn").addEventListener("click", () => el("batchFilesInput").click());
+      el("batchPickFolderBtn").addEventListener("click", () => el("batchFolderInput").click());
+      el("batchFilesInput").addEventListener("change", (e) => setBatchFiles(e.target.files));
+      el("batchFolderInput").addEventListener("change", (e) => setBatchFiles(e.target.files));
+      el("dismissBatchErrorBtn").addEventListener("click", () => el("batchErrorBanner").classList.remove("show"));
+
+      el("runBatchBtn").addEventListener("click", async () => {
+        if (!batchState.files.length) return;
+        const btn = el("runBatchBtn");
+        btn.disabled = true;
+        btn.textContent = "Processing batch…";
+        el("batchErrorBanner").classList.remove("show");
+        try {
+          const form = new FormData();
+          for (const f of batchState.files) form.append("files", f, f.name);
+          form.append("condition", el("batchCondition").value);
+          form.append("min_duration_s", el("batchMinDuration").value || "120");
+          form.append("notch_mode", el("batchNotchMode").value || "auto");
+          form.append("artifact_repair", el("batchArtifactRepair").value || "none");
+          const resp = await fetch("/batch", { method: "POST", body: form });
+          const data = await resp.json().catch(() => ({}));
+          if (!resp.ok) {
+            el("batchErrorText").textContent = data.detail || data.message || `Batch failed (HTTP ${resp.status})`;
+            el("batchErrorBanner").classList.add("show");
+            return;
+          }
+          batchState.lastCsv = data.csv || "";
+          el("downloadBatchCsvBtn").disabled = !batchState.lastCsv;
+          const s = data.summary || { total: 0, succeeded: 0, failed: 0 };
+          el("batchKpiTotal").textContent = String(s.total);
+          el("batchKpiOk").textContent = String(s.succeeded);
+          el("batchKpiFail").textContent = String(s.failed);
+          el("batchResults").style.display = "block";
+          const tbody = el("batchTableBody");
+          tbody.innerHTML = "";
+          for (const row of data.rows || []) {
+            const tr = document.createElement("tr");
+            const isOk = row.status === "done";
+            if (!isOk) tr.className = "row-bad";
+            const statusPill = `<span class="batch-pill ${isOk ? "batch-pill-ok" : "batch-pill-err"}">${row.status}</span>`;
+            const errPill = row.error_code ? `<span class="batch-pill batch-pill-err">${row.error_code}</span>` : "—";
+            const warnPill = row.warnings_count > 0 ? `<span class="batch-pill batch-pill-warn" title="${(row.warnings_summary || "").replace(/"/g, "&quot;")}">${row.warnings_count}</span>` : "0";
+            const fmtNum = (v, d) => (typeof v === "number" ? v.toFixed(d) : "—");
+            tr.innerHTML = `
+              <td style="font-family:var(--mono); font-size:12px;">${row.filename}</td>
+              <td>${statusPill}</td>
+              <td>${errPill}</td>
+              <td style="font-family:var(--mono);">${row.channels_present ?? "—"}</td>
+              <td style="font-family:var(--mono);">${row.simultaneous_clean_epochs != null ? row.simultaneous_clean_epochs + "/" + row.total_epochs : "—"}</td>
+              <td style="font-family:var(--mono);">${fmtNum(row.posterior_alpha, 3)}</td>
+              <td style="font-family:var(--mono);">${fmtNum(row.tar, 3)}</td>
+              <td style="font-family:var(--mono);">${fmtNum(row.faa, 3)}</td>
+              <td style="font-family:var(--mono);">${fmtNum(row.peak_alpha_hz, 1)}</td>
+              <td>${warnPill}</td>
+            `;
+            tbody.appendChild(tr);
+          }
+        } catch (err) {
+          el("batchErrorText").textContent = err.message || "Batch request failed.";
+          el("batchErrorBanner").classList.add("show");
+        } finally {
+          btn.textContent = "Run Batch";
+          btn.disabled = batchState.files.length === 0;
+        }
+      });
+
+      el("downloadBatchCsvBtn").addEventListener("click", () => {
+        if (!batchState.lastCsv) return;
+        const blob = new Blob([batchState.lastCsv], { type: "text/csv;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "anava_batch_summary.csv";
+        a.click();
+        URL.revokeObjectURL(url);
+      });
     })();
   </script>
 </body>
