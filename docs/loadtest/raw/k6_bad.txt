@@ -1,0 +1,27 @@
+
+
+  █ TOTAL RESULTS 
+
+    checks_total.......: 300     4.999931/s
+    checks_succeeded...: 100.00% 300 out of 300
+    checks_failed......: 0.00%   0 out of 300
+
+    ✓ 4xx expected
+
+    HTTP
+    http_req_duration....: med=5.71ms p(95)=17.73ms max=34.26ms count=300
+    http_req_failed......: 100.00% 300 out of 300
+    http_reqs............: 300     4.999931/s
+
+    EXECUTION
+    iteration_duration...: med=6.48ms p(95)=18.38ms max=34.73ms count=300
+    iterations...........: 300     4.999931/s
+    vus..................: 0       min=0          max=0 
+    vus_max..............: 10      min=10         max=10
+
+    NETWORK
+    data_received........: 336 kB  5.6 kB/s
+    data_sent............: 576 kB  9.6 kB/s
+
+
+

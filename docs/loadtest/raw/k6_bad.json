@@ -1,0 +1,103 @@
+{
+    "metrics": {
+        "http_req_receiving": {
+            "count": 300,
+            "med": 0.2006475,
+            "p(95)": 0.6992760500000004,
+            "max": 2.556145
+        },
+        "iterations": {
+            "rate": 4.999931250861969,
+            "count": 300
+        },
+        "http_req_failed": {
+            "fails": 0,
+            "passes": 300,
+            "value": 1
+        },
+        "data_received": {
+            "count": 336393,
+            "rate": 5606.472910904034
+        },
+        "iteration_duration": {
+            "med": 6.4890865,
+            "p(95)": 18.38922815,
+            "max": 34.73999,
+            "count": 300
+        },
+        "vus": {
+            "min": 0,
+            "max": 0,
+            "value": 0
+        },
+        "http_req_tls_handshaking": {
+            "med": 0,
+            "p(95)": 0,
+            "max": 0,
+            "count": 300
+        },
+        "http_req_sending": {
+            "med": 0.06571099999999999,
+            "p(95)": 0.22627830000000018,
+            "max": 1.277588,
+            "count": 300
+        },
+        "http_reqs": {
+            "count": 300,
+            "rate": 4.999931250861969
+        },
+        "checks": {
+            "passes": 300,
+            "fails": 0,
+            "value": 1
+        },
+        "http_req_waiting": {
+            "med": 5.262624499999999,
+            "p(95)": 17.3886297,
+            "max": 34.075843,
+            "count": 300
+        },
+        "data_sent": {
+            "count": 575484,
+            "rate": 9591.268119903496
+        },
+        "http_req_duration": {
+            "med": 5.714459,
+            "p(95)": 17.73035155,
+            "max": 34.260348,
+            "count": 300
+        },
+        "http_req_blocked": {
+            "med": 0.011798,
+            "p(95)": 0.04331540000000007,
+            "max": 4.955605,
+            "count": 300
+        },
+        "http_req_connecting": {
+            "med": 0,
+            "p(95)": 0,
+            "max": 2.290949,
+            "count": 300
+        },
+        "vus_max": {
+            "value": 10,
+            "min": 10,
+            "max": 10
+        }
+    },
+    "root_group": {
+        "groups": {},
+        "checks": {
+            "4xx expected": {
+                "id": "ed0eedcfbac864655bbcf58d0de6c2f4",
+                "passes": 300,
+                "fails": 0,
+                "name": "4xx expected",
+                "path": "::4xx expected"
+            }
+        },
+        "name": "",
+        "path": "",
+        "id": "d41d8cd98f00b204e9800998ecf8427e"
+    }
+}
