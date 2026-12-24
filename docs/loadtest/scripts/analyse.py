@@ -1,20 +1,17 @@
-import json, sys, collections, statistics as st
-tag=sys.argv[1]; bucket=int(sys.argv[2]) if len(sys.argv)>2 else 60
-pts=[]; t0=None
-for l in open(f"/tmp/claude-1000/s/053495260609/scratchpad/results/k6_{tag}.points.json"):
-    d=json.loads(l)
-    if d.get("type")!="Point": continue
-    m=d["metric"]; 
-    if m not in ("http_req_duration","http_reqs"): continue
-    from datetime import datetime
-    t=datetime.fromisoformat(d["data"]["time"]).timestamp()
-    t0=t if t0 is None else min(t0,t)
-    pts.append((t,m,d["data"]["value"],d["data"]["tags"].get("status")))
-rows=collections.defaultdict(list); sent=collections.Counter()
-for t,m,v,s in pts:
-    b=int((t-t0)//bucket)
-    if m=="http_req_duration": rows[b].append((v/1000,s))
-print("min | n done | ok | non200 | med s | p95 s | max s")
+"""Summarise a step-up run per time bucket. Usage: python analyse.py TAG [BUCKET_SECONDS]   (reads RES/k6_TAG.points.json)"""
+import collections, json, os, statistics as st, sys
+from datetime import datetime
+RES = os.environ.get("RES") or os.path.join(os.environ.get("WORK", os.path.expanduser("~/qeeg-loadtest")), "results")
+tag = sys.argv[1]; bucket = int(sys.argv[2]) if len(sys.argv) > 2 else 60
+pts, t0 = [], None
+for l in open(os.path.join(RES, f"k6_{tag}.points.json")):
+    d = json.loads(l)
+    if d.get("type") != "Point" or d["metric"] != "http_req_duration": continue
+    t = datetime.fromisoformat(d["data"]["time"]).timestamp(); t0 = t if t0 is None else min(t0, t)
+    pts.append((t, d["data"]["value"] / 1000, d["data"]["tags"].get("status")))
+rows = collections.defaultdict(list)
+for t, v, s in pts: rows[int((t - t0) // bucket)].append((v, s))
+print("bucket | n | ok | non200 | med s | p95 s | max s")
 for b in sorted(rows):
-    d=[x for x,s in rows[b]]; ok=sum(1 for x,s in rows[b] if s=="200"); d.sort()
-    print(f"{b:>3} | {len(d):>3} | {ok:>3} | {len(d)-ok:>2} | {st.median(d):7.1f} | {d[int(len(d)*.95)-1 if len(d)>1 else 0]:7.1f} | {d[-1]:7.1f}")
+    d = sorted(x for x, _ in rows[b]); ok = sum(1 for _, s in rows[b] if s == "200")
+    print(f"{b:>6} | {len(d):>3} | {ok:>3} | {len(d)-ok:>2} | {st.median(d):6.1f} | {d[max(int(len(d)*.95)-1,0)]:6.1f} | {d[-1]:6.1f}")

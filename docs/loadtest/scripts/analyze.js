@@ -1,8 +1,8 @@
 import http from 'k6/http';
 import { check } from 'k6';
 import { Trend, Counter } from 'k6/metrics';
-const FILES = { m: open('/tmp/claude-1000/s/053495260609/scratchpad/fx/m_300s.edf','b'), s: open('/tmp/claude-1000/s/053495260609/scratchpad/fx/real_182s.edf','b'),
-  l: open('/tmp/claude-1000/s/053495260609/scratchpad/fx/l_900s.edf','b'), xl: open('/tmp/claude-1000/s/053495260609/scratchpad/fx/xl_1800s.edf','b') };
+const FILES = { m: open(`${__ENV.FX}/m_300s.edf`,'b'), s: open(`${__ENV.FX}/real_182s.edf`,'b'),
+  l: open(`${__ENV.FX}/l_900s.edf`,'b'), xl: open(`${__ENV.FX}/xl_1800s.edf`,'b') };
 const analyzeMs = new Trend('analyze_ms', true), serverMs = new Trend('server_elapsed_ms', true), bad = new Counter('analysis_not_done');
 const stages = JSON.parse(__ENV.STAGES);   // [{"target":N,"duration":"2m"}]
 export const options = {

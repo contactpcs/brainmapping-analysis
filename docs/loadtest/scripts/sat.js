@@ -1,5 +1,5 @@
 import http from 'k6/http'; import { check } from 'k6'; import { Trend } from 'k6/metrics';
-const FILES = { m: open('/tmp/claude-1000/s/053495260609/scratchpad/fx/m_300s.edf','b'), xl: open('/tmp/claude-1000/s/053495260609/scratchpad/fx/xl_1800s.edf','b'), l: open('/tmp/claude-1000/s/053495260609/scratchpad/fx/l_900s.edf','b') };
+const FILES = { m: open(`${__ENV.FX}/m_300s.edf`,'b'), xl: open(`${__ENV.FX}/xl_1800s.edf`,'b'), l: open(`${__ENV.FX}/l_900s.edf`,'b') };
 const t = new Trend('analyze_ms', true);
 export const options = { scenarios: { s: { executor: 'constant-vus', vus: Number(__ENV.VUS), duration: __ENV.DUR||'2m', gracefulStop: '120s' } }, summaryTrendStats: ['min','med','p(95)','max','count'] };
 export default function () {

@@ -1,5 +1,5 @@
 import http from 'k6/http'; import { check } from 'k6';
-const F = { empty: open('/tmp/claude-1000/s/053495260609/scratchpad/fx/empty.edf','b'), corrupt: open('/tmp/claude-1000/s/053495260609/scratchpad/fx/corrupt.edf','b') };
+const F = { empty: open(`${__ENV.FX}/empty.edf`,'b'), corrupt: open(`${__ENV.FX}/corrupt.edf`,'b') };
 export const options = { scenarios: { b: { executor: 'constant-arrival-rate', rate: 5, timeUnit: '1s', duration: '1m', preAllocatedVUs: 10, maxVUs: 100 } }, summaryTrendStats: ['med','p(95)','max','count'] };
 export default function () {
   const k = Math.random() < 0.34 ? 'empty' : Math.random() < 0.5 ? 'corrupt' : 'txt';
